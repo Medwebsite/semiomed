@@ -225,24 +225,26 @@ const A=window.ATLAS,$=s=>document.querySelector(s);
 const SEMIO=window.SEMIO_URL||'',MD=window.ATLAS_MODELS==null?'models/':window.ATLAS_MODELS,TD=window.ATLAS_THUMBS==null?'thumbs/':window.ATLAS_THUMBS;
 const SYS=[['skel','Squelette','#e9e0c8',1,'Skeleton'],['musc','Muscles','#b4473f',1,'Muscles'],['fasc','Tendons et fascias','#cfc8ba',1,'Tendons and fasciae'],['lig','Ligaments et articulations','#9fb6c2',1,'Ligaments and joints'],['cardio','Cœur et vaisseaux','#cf2f3c',1,'Heart and vessels'],['nerv','Système nerveux et sens','#e2c268',1,'Nervous system and senses'],['resp','Appareil respiratoire','#e39aa6',1,'Respiratory system'],['digest','Appareil digestif','#c98a5c',1,'Digestive system'],['uro','Appareil uro-génital','#a47a52',1,'Urogenital system'],['endo','Glandes et rate','#8d6db3',1,'Glands and spleen'],['lymph','Système lymphatique','#7fae5a',1,'Lymphatic system'],['tegu','Peau et téguments','#e2b99c',0,'Skin and hair']];
 const sysOn={};SYS.forEach(s=>{sysOn[s[0]]=!!s[3]});
-const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const LITE=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820);
+const PR_HI=Math.min(devicePixelRatio||1,LITE?1.5:2),PR_LO=LITE?Math.min(devicePixelRatio||1,1):Math.min(devicePixelRatio||1,1.25);
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(PR_HI);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,10,20000);
 const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=40;ctl.maxDistance=6000;
-R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=!LITE;R.shadowMap.type=THREE.PCFSoftShadowMap;
 (function(){const s=new THREE.Scene();
  s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 p;void main(){vec3 d=normalize(p);float t=d.y*.5+.5;vec3 c=mix(vec3(.10,.09,.09),vec3(.62,.66,.72),smoothstep(.15,1.,t));c+=vec3(2.2,2.0,1.8)*smoothstep(.80,.97,dot(d,normalize(vec3(.5,.6,.6))));c+=vec3(.5,.65,.9)*smoothstep(.82,.96,dot(d,normalize(vec3(-.8,.25,-.4))));gl_FragColor=linearToOutputTexel(vec4(c,1.));}'})));
  const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(s,.03).texture;pm.dispose()})();
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a3030,.22));
-const key=new THREE.DirectionalLight(0xfff4e6,1.15);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0008;key.shadow.normalBias=1.5;key.shadow.radius=3;scene.add(key);scene.add(key.target);
+const key=new THREE.DirectionalLight(0xfff4e6,1.15);key.castShadow=!LITE;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0008;key.shadow.normalBias=1.5;key.shadow.radius=3;scene.add(key);scene.add(key.target);
 const rim=new THREE.DirectionalLight(0xbcd4ff,.35);scene.add(rim);scene.add(rim.target);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(900,48),new THREE.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-13;floor.receiveShadow=true;scene.add(floor);
 function lights(){const d=cam.position.distanceTo(ctl.target),o=new THREE.Vector3(.55,.75,.6).applyQuaternion(cam.quaternion).multiplyScalar(2500);
  key.position.copy(ctl.target).add(o);key.target.position.copy(ctl.target);
  const h=Math.min(1000,Math.max(140,d*.36)),c=key.shadow.camera;c.left=-h;c.right=h;c.top=h;c.bottom=-h;c.near=500;c.far=5000;c.updateProjectionMatrix();
  rim.position.copy(ctl.target).add(new THREE.Vector3(-.7,.3,-.8).applyQuaternion(cam.quaternion).multiplyScalar(2000));rim.target.position.copy(ctl.target)}
-const NOISE='float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p){return .5*n3(p)+.3*n3(p*2.1)+.2*n3(p*4.3);}';
+const NOISE='float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}'+(LITE?'float fbm(vec3 p){return .65*n3(p)+.35*n3(p*2.1);}':'float fbm(vec3 p){return .5*n3(p)+.3*n3(p*2.1)+.2*n3(p*4.3);}');
 const TEX={musc:'float n_=fbm(vec3(vP.x*.3,vP.y*.02,vP.z*.3));float f_=fbm(vP*.035);diffuseColor.rgb*=mix(.68,1.14,n_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.74,.68),smoothstep(.6,.85,f_)*.22);',
  bone:'float n_=fbm(vP*.4);diffuseColor.rgb*=mix(.84,1.05,n_);diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.9,.78),fbm(vP*.03));',
  soft:'float n_=fbm(vP*.14);diffuseColor.rgb*=mix(.82,1.08,n_);',
@@ -437,8 +439,13 @@ function focus(list){const b=sphere(list.length?list:[list]);fly(b.center,Math.m
 function loop(){requestAnimationFrame(loop);if($('#app').hidden)return;
   if(anim){anim.t=Math.min(1,anim.t+.06);const k=1-Math.pow(1-anim.t,3);cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(anim.t>=1)anim=null;dirty=true}
   if(ctl.update())dirty=true;
-  if(dirty){lights();const t0=performance.now();R.render(scene,cam);dirty=false;if(LAB)drawLabs();if(key.castShadow){slow=performance.now()-t0>70?slow+1:0;if(slow>6){key.castShadow=false;R.setPixelRatio(1);size()}}}}
+  if(dirty){lights();const t0=performance.now();R.render(scene,cam);dirty=false;if(LAB)drawLabs();if(key.castShadow){slow=performance.now()-t0>70?slow+1:0;if(slow>6){key.castShadow=false;R.setPixelRatio(Math.min(1,PR_LO));size()}}}}
 ctl.addEventListener('change',()=>dirty=true);
+// fluidité : résolution réduite et ombres figées pendant qu'on tourne le modèle
+let prT=0,moving=false;
+function setPR(x){if(Math.abs(R.getPixelRatio()-x)<.01)return;R.setPixelRatio(x);size()}
+ctl.addEventListener('start',()=>{clearTimeout(prT);moving=true;if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
+ctl.addEventListener('end',()=>{clearTimeout(prT);prT=setTimeout(()=>{moving=false;if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true},350)});
 // ---------- chargement
 const PIX=new Map(A.parts.map((p,i)=>[p,i]));const byFile={};A.parts.forEach(p=>{(byFile[p[10]]=byFile[p[10]]||[]).push(p)});
 const FILES=Object.keys(A.files),total=FILES.reduce((a,f)=>a+A.files[f],0);let done=0,ready=false;
