@@ -425,7 +425,7 @@ function openPreset(id,opt){const p=PR.find(x=>x.id===id);if(!p)return showHome(
  SYS.forEach(s=>{sysOn[s[0]]=p.sys.indexOf(s[0])>=0});rescope();
  $('#home').hidden=true;$('#app').hidden=false;$('#quiz').hidden=true;$('#bQuiz').classList.remove('on');$('#tools').hidden=false;closePops();
  const fr=ST.lang==='fr';$('#vtitle b').textContent=fr?p.fr:p.en;$('#vtitle small').textContent=fr?p.sfr:p.sen;
- layerUI($('#layers'));syncLayers();counts();size();refresh();card();fit(true,p.view)}
+ layerUI($('#layers'));syncLayers();counts();size();refresh();card();fit(true,p.view);ensure(p)}
 function route(){const h=location.hash.replace('#','');if(h&&PR.some(p=>p.id===h))openPreset(h);else showHome()}
 addEventListener('hashchange',route);
 function go(id){if(location.hash==='#'+id)openPreset(id);else location.hash=id}
@@ -490,16 +490,18 @@ function alias(fr,en,s){let a='';
  if(/Lymphon/.test(fr))a+=' ganglion ganglions lymphatique lymph node';
  if(/Sein/.test(fr))a+=' mamelle poitrine';if(/Hypophyse|Pituitary/i.test(fr+en))a+=' hypophyse pituitaire';if(/Tonsil/.test(en))a+=' amygdale';
  return a}
+function UD(p){return{pi:PIX.get(p),id:p[0],fr:p[1],en:p[2],side:p[3],s:p[4],f:p[9],c:(A.ci||{})[PIX.get(p)],sx:p[11],skin:p[1]==='Peau',shell:!!p[12],key:norm(p[1]+' '+p[2]+alias(p[1],p[2],p[4]))}}
 function build(file,buf){for(const p of byFile[file]||[]){
   const q=new Uint16Array(buf,p[5],p[6]*3),pos=new Float32Array(q.length),k=A.span/65535;
   for(let i=0;i<q.length;i+=3){pos[i]=q[i]*k+A.lo[0];pos[i+1]=q[i+1]*k+A.lo[1];pos[i+2]=q[i+2]*k+A.lo[2]}
   if(p[4]==='lymph'&&!/Tonsil/.test(p[2])){let cx=0,cy=0,cz=0;const n=pos.length/3;for(let i=0;i<pos.length;i+=3){cx+=pos[i];cy+=pos[i+1];cz+=pos[i+2]}cx/=n;cy/=n;cz/=n;for(let i=0;i<pos.length;i+=3){pos[i]=cx+(pos[i]-cx)*2.2;pos[i+1]=cy+(pos[i+1]-cy)*2.2;pos[i+2]=cz+(pos[i+2]-cz)*2.2}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,p[7],p[8]),1));g.computeVertexNormals();g.computeBoundingSphere();
-  const m=new THREE.Mesh(g,mats.skin);m.visible=false;m.userData={pi:PIX.get(p),id:p[0],fr:p[1],en:p[2],side:p[3],s:p[4],f:p[9],c:(A.ci||{})[PIX.get(p)],sx:p[11],skin:p[1]==='Peau',shell:!!p[12],key:norm(p[1]+' '+p[2]+alias(p[1],p[2],p[4]))};
+  const m=new THREE.Mesh(g,mats.skin);m.visible=false;m.userData=UD(p);if(AOU)setOcc(m);
   scene.add(m);meshes.push(m)}
   if(file==='nerv')weld(meshes.filter(m=>m.userData.s==='nerv'&&!NERVE.test(m.userData.en)));
-  if(cur){rescope();refresh();counts();fit(true)}}
+  if(!LITE)refineAll();
+  if(cur){rescope();refresh();counts();layerUI($('#layers'));syncLayers()}}
 function weld(list){const map=new Map(),K=m=>{const p=m.geometry.attributes.position.array,k=new Array(p.length/3);for(let i=0,j=0;i<p.length;i+=3,j++)k[j]=Math.round(p[i]*6)+','+Math.round(p[i+1]*6)+','+Math.round(p[i+2]*6);return k};
   const keys=list.map(K);list.forEach((m,x)=>{const n=m.geometry.attributes.normal.array,k=keys[x];for(let j=0;j<k.length;j++){let a=map.get(k[j]);if(!a){a=[0,0,0];map.set(k[j],a)}a[0]+=n[j*3];a[1]+=n[j*3+1];a[2]+=n[j*3+2]}});
   list.forEach((m,x)=>{const at=m.geometry.attributes.normal,n=at.array,k=keys[x];for(let j=0;j<k.length;j++){const a=map.get(k[j]),l=Math.hypot(a[0],a[1],a[2])||1;n[j*3]=a[0]/l;n[j*3+1]=a[1]/l;n[j*3+2]=a[2]/l}at.needsUpdate=true})}
@@ -513,16 +515,33 @@ function refineGeo(g,k){let P=Array.from(g.attributes.position.array),I=Array.fr
   for(let it=0;it<10;it++){const l=it%2?-.53:.5;for(let i=0;i<n;i++){const q=nb[i];if(!q.length){T[i*3]=X[i*3];T[i*3+1]=X[i*3+1];T[i*3+2]=X[i*3+2];continue}let x=0,y=0,z=0;for(const j of q){x+=X[j*3];y+=X[j*3+1];z+=X[j*3+2]}const m=q.length;T[i*3]=X[i*3]+l*(x/m-X[i*3]);T[i*3+1]=X[i*3+1]+l*(y/m-X[i*3+1]);T[i*3+2]=X[i*3+2]+l*(z/m-X[i*3+2])}X.set(T)}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(X,3));G.setIndex(new THREE.BufferAttribute(new Uint16Array(I),1));if(O)G.setAttribute('occ',new THREE.BufferAttribute(Uint8Array.from(O),1,true));
   G.computeVertexNormals();G.computeBoundingSphere();G.computeBoundingBox();return G}
-function refineAll(){if(LITE)return;const todo=meshes.filter(m=>{const u=m.userData,g=m.geometry;if(/^(SK|OE|TY|M[ABC])\d/.test(u.id))return false;
+function refineAll(){if(LITE)return;const todo=meshes.filter(m=>{const u=m.userData,g=m.geometry;if(u.rq)return false;u.rq=1;if(/^(SK|OE|TY|M[ABC])\d/.test(u.id))return false;
    const org=/digest|uro|resp|endo/.test(u.s)||(u.s==='nerv'&&ORGRX.test(u.fr))||(u.s==='cardio'&&HEARTRX.test(u.fr));if(!org)return false;
    const p=g.attributes.position.array,ix=g.index.array;let e=0,c=0;for(let f=0;f<Math.min(ix.length,900);f+=3){const a=ix[f]*3,b=ix[f+1]*3;e+=Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]);c++}e/=c||1;
    if(e<1.6)return false;const nv=g.attributes.position.count;m.userData.rk=(nv*16<12000&&e>3)?2:1;return nv*Math.pow(4,m.userData.rk)<60000});
   let i=0;(function step(){const t=performance.now();while(i<todo.length&&performance.now()-t<12){const m=todo[i++];const G=refineGeo(m.geometry,m.userData.rk);if(G){const o=m.geometry;m.geometry=G;o.dispose()}if(m.visible)dirty=true;ANC.delete&&ANC.delete(m)}if(i<todo.length)setTimeout(step,0)})()}
+let AOU=null,AOO=null;
+function setOcc(m){const i=m.userData.pi;if(i==null||m.userData.rk)return;const g=m.geometry;if(g.attributes.occ||g.attributes.position.count!==A.parts[i][6])return;g.setAttribute('occ',new THREE.BufferAttribute(AOU.subarray(AOO[i],AOO[i+1]),1,true))}
 function loadAO(){get('ao').then(b=>{const u=new Uint8Array(b),off=new Int32Array(A.parts.length+1);A.parts.forEach((p,i)=>off[i+1]=off[i]+p[6]);if(u.length!==off[A.parts.length])return;
-  meshes.forEach(m=>{const i=m.userData.pi;if(i==null)return;const g=m.geometry;if(g.attributes.position.count!==A.parts[i][6])return;g.setAttribute('occ',new THREE.BufferAttribute(u.subarray(off[i],off[i+1]),1,true))});dirty=true;refineAll()}).catch(()=>refineAll())}
-function get(n){const ok=r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()};return fetch(MD+n+'.bin').then(ok).catch(()=>fetch(MD+n+'.wasm').then(ok))}
-Promise.all(FILES.map(f=>get(f).then(b=>{build(f,b);done+=b.byteLength;const pc=Math.round(done/total*100);$('#bar b').style.width=pc+'%';$('#loadt').textContent=pc+' %'})))
- .then(()=>{ready=true;$('#load').hidden=true;loadAO()}).catch(()=>{$('#load>div').innerHTML='<b>'+t('loadErr')+'</b><br><span class="mut">'+t('loadErr2')+'</span>'});
+  AOU=u;AOO=off;meshes.forEach(setOcc);dirty=true}).catch(()=>{})}
+function unshuf(u){const n=u.length,h=n>>1,o=new Uint8Array(n);for(let i=0;i<h;i++){o[2*i]=u[i];o[2*i+1]=u[h+i]}if(n&1)o[n-1]=u[n-1];return o.buffer}
+function get(n){const ok=r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()};const raw=()=>fetch(MD+n+'.bin').then(ok).catch(()=>fetch(MD+n+'.wasm').then(ok));
+  if(typeof DecompressionStream==='undefined')return raw();
+  return fetch(MD+n+'.bgz').then(r=>{if(!r.ok||!r.body)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(b=>unshuf(new Uint8Array(b))).catch(raw)}
+// chargement à la demande : d'abord les fichiers de la planche ouverte, puis le reste en arrière-plan
+const LOADED={},LOADING={};let bgOn=false;
+function loadFile(f){if(LOADED[f])return Promise.resolve();if(LOADING[f])return LOADING[f];
+  return LOADING[f]=get(f).then(b=>{build(f,b);LOADED[f]=1;done+=A.files[f]||0}).catch(e=>{delete LOADING[f];throw e})}
+const FAKE=A.parts.map((p,i)=>({userData:null,geometry:{boundingSphere:{center:{x:A.cen?A.cen[i*3]:0,y:A.cen?A.cen[i*3+1]:0,z:A.cen?A.cen[i*3+2]:0}}},p}));
+function filesFor(p){if(!A.cen)return FILES.filter(f=>!LOADED[f]);const need=new Set();for(const o of FAKE){const f=o.p[10];if(LOADED[f]||need.has(f))continue;if(!o.userData)o.userData=UD(o.p);if(inPreset(p,o))need.add(f)}return [...need]}
+function ensure(p){const need=filesFor(p);if(!need.length){$('#load').hidden=true;return Promise.resolve()}
+  const tot=need.reduce((a,f)=>a+(A.files[f]||1),0);let got=0;$('#load').hidden=false;$('#bar b').style.width='0%';$('#loadt').textContent='0 %';
+  return Promise.all(need.map(f=>loadFile(f).then(()=>{got+=A.files[f]||1;const pc=Math.round(got/tot*100);$('#bar b').style.width=pc+'%';$('#loadt').textContent=pc+' %'})))
+   .then(()=>{$('#load').hidden=true;if(cur===p){rescope();refresh();counts();fit(true,p.view)}bg()})
+   .catch(()=>{$('#load>div').innerHTML='<b>'+t('loadErr')+'</b><br><span class="mut">'+t('loadErr2')+'</span>'})}
+function bg(){if(bgOn)return;bgOn=true;const rest=FILES.filter(f=>!LOADED[f]).sort((a,b)=>A.files[a]-A.files[b]);
+  (function nx(){const f=rest.shift();if(!f){ready=true;return}if(LOADED[f])return nx();loadFile(f).then(()=>setTimeout(nx,LITE?120:30)).catch(()=>setTimeout(nx,1500))})()}
+ready=false;$('#load').hidden=true;loadAO();setTimeout(()=>{if(!cur)bg()},1500);
 // ---------- couches
 function layerUI(el){el.innerHTML='';SYS.forEach(s=>{if(cur&&cur.sys.indexOf(s[0])<0)return;const b=document.createElement('button');b.type='button';b.className='layer';b.style.setProperty('--c',s[2]);
   b.dataset.s=s[0];b.innerHTML='<i></i><span></span><em></em>';
