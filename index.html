@@ -392,6 +392,194 @@ body{background:
   .tool:not(.tool-3d) p{grid-column:2;font-size:13.5px;line-height:1.4}
   .tool:not(.tool-3d) .go{grid-column:3;grid-row:1/3;padding:0}.tool:not(.tool-3d) .go span{display:none}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.stage img.on,.hero-title .gold,.mon-dot{animation:none}.side{transition:none}}
+
+/* ===================== v2 : boutons du haut, fenêtres compte et historique, discussion ===================== */
+:root{--ic-moon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z' fill='black'/%3E%3C/svg%3E");
+  --ic-sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E");
+  --ic-globe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a0bd' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18'/%3E%3C/svg%3E");
+  --ic-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a0bd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  --ic-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E");
+  --ic-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+  --ic-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --logo-ecg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Cpath d='M1 12h8l3-8 4 16 3-12 2 4h12' fill='none' stroke='%23e2b84a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* --- boutons du haut */
+.topbar .acctbar .actions{gap:10px}
+.topbar #hist-btn,.topbar #theme-btn,.topbar #acct-btn,.topbar .langsel{transition:background-color .2s,border-color .2s,box-shadow .25s,transform .15s}
+.topbar #hist-btn{width:40px;height:40px;padding:0;font-size:0;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(148,170,220,.06);color:var(--ink)}
+.topbar #hist-btn::before{content:"";width:19px;height:19px;background:currentColor;-webkit-mask:var(--ico-hist) center/contain no-repeat;mask:var(--ico-hist) center/contain no-repeat}
+.topbar #hist-btn:hover{border-color:rgba(226,184,74,.45);background:rgba(226,184,74,.08);color:var(--accent-2)}
+/* interrupteur jour / nuit */
+.topbar #theme-btn{position:relative;width:62px;height:34px;padding:0;font-size:0;border-radius:999px;border:1px solid rgba(148,170,220,.25);
+  background:linear-gradient(180deg,#0b1430,#15214a);box-shadow:inset 0 2px 6px rgba(0,0,0,.45);overflow:hidden}
+.topbar #theme-btn::after{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 40px 9px,#fff,transparent),radial-gradient(1px 1px at 48px 20px,#cfd8ff,transparent),radial-gradient(1.2px 1.2px at 30px 24px,#fff,transparent);opacity:.9;transition:opacity .3s}
+.topbar #theme-btn::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;z-index:1;
+  background:#f5d98b;-webkit-mask:none;box-shadow:0 0 12px rgba(245,217,139,.65);transition:transform .45s cubic-bezier(.5,1.6,.4,1),background-color .3s}
+.topbar #theme-btn::before{background:radial-gradient(circle at 9px 9px,#fff8dd,#f5d98b 60%,#d9b14a)}
+:root[data-theme="light"] .topbar #theme-btn{background:linear-gradient(180deg,#8fd0ff,#d9efff);border-color:#b7dcf6;box-shadow:inset 0 2px 6px rgba(20,80,140,.18)}
+:root[data-theme="light"] .topbar #theme-btn::after{opacity:0}
+:root[data-theme="light"] .topbar #theme-btn::before{transform:translateX(28px);background:radial-gradient(circle at 10px 10px,#fff6c9,#ffc93c 60%,#f2a40c);box-shadow:0 0 14px rgba(255,190,40,.75)}
+.topbar #theme-btn:hover{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(226,184,74,.18)}
+/* langue */
+.topbar .langsel{-webkit-appearance:none;appearance:none;height:40px;padding:0 28px 0 34px;border-radius:12px;border:1px solid var(--line);font:700 13px/1 var(--f-display);letter-spacing:.06em;color:var(--ink);cursor:pointer;
+  background:var(--ic-globe) 10px 50%/17px no-repeat,var(--ic-chev) calc(100% - 8px) 50%/15px no-repeat,rgba(148,170,220,.06)}
+.topbar .langsel:hover{border-color:rgba(226,184,74,.45)}
+.topbar .langsel option{color:#0a1428;background:#fff}
+/* compte */
+.topbar #acct-btn{height:40px;border-radius:12px;padding:0 16px 0 12px;gap:8px;font:700 14px/1 var(--f-display);box-shadow:0 6px 18px rgba(226,184,74,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.topbar #acct-btn::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ico-user) center/contain no-repeat;mask:var(--ico-user) center/contain no-repeat}
+.topbar #acct-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(226,184,74,.38),inset 0 1px 0 rgba(255,255,255,.4)}
+.topbar #acct-btn[data-in="1"]{background:rgba(148,170,220,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:0 14px 0 5px}
+.topbar #acct-btn[data-in="1"]::before{content:attr(data-ini);-webkit-mask:none;mask:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--gold-grad);color:#0a1428;font:800 14px/30px var(--f-display);text-align:center}
+@media (max-width:900px){
+  .topbar #theme-btn{width:52px;height:32px;font-size:0}
+  .topbar #theme-btn::before{width:24px;height:24px;top:3px;left:3px;content:""}
+  :root[data-theme="light"] .topbar #theme-btn::before{transform:translateX(20px)}
+  .topbar .langsel{width:auto;height:40px;padding:0 22px 0 30px;background-position:8px 50%,calc(100% - 5px) 50%,0 0;background-size:15px,13px,auto}
+  .topbar #acct-btn{width:40px;padding:0;justify-content:center;font-size:0}
+  .topbar #acct-btn[data-in="1"]{padding:0}
+  .topbar #acct-btn[data-in="1"]::before{width:30px;height:30px}
+}
+
+/* --- fenêtres (compte, historique, aperçu) */
+dialog.viewer{border:1px solid rgba(148,170,220,.18);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 40%),var(--paper);box-shadow:0 40px 120px rgba(0,0,0,.55);overflow:hidden}
+dialog.viewer::backdrop{background:radial-gradient(circle at 50% 30%,rgba(10,18,40,.55),rgba(3,6,14,.82));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog.viewer[open]{animation:dlgIn .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.vhead{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.vhead strong{font:700 18px/1.2 var(--f-display)}
+dialog #a-close,dialog #h-close{width:38px;height:38px;padding:0;font-size:0;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(148,170,220,.06);color:var(--ink)}
+dialog #a-close::before,dialog #h-close::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic-x) center/contain no-repeat;mask:var(--ic-x) center/contain no-repeat}
+dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);color:var(--accent-2)}
+
+/* --- compte : panneau de marque + formulaire */
+#acct-dlg{width:min(920px,96vw)}
+#acct-dlg .vhead{display:none}
+#acct-dlg .vbody.acct{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0;padding:0;max-height:min(92vh,760px);overflow:hidden}
+.acct-side{position:relative;overflow:hidden;padding:34px 30px;display:flex;flex-direction:column;gap:18px;color:#edf1fa;
+  background:radial-gradient(420px 300px at 0% 0%,rgba(226,184,74,.22),transparent 62%),radial-gradient(380px 300px at 100% 100%,rgba(69,230,194,.14),transparent 62%),linear-gradient(165deg,#12204a,#080f22)}
+.acct-side::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(226,184,74,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(226,184,74,.07) 1px,transparent 1px);background-size:16px 16px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.acct-side>*{position:relative}
+.acct-logo{display:flex;align-items:center;gap:10px;font:700 30px/1 var(--f-title)}
+.acct-logo i{width:40px;height:26px;background:var(--logo-ecg) center/contain no-repeat;display:block;filter:drop-shadow(0 0 8px rgba(226,184,74,.6))}
+.acct-logo b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.acct-side h3{margin:8px 0 0;font:700 clamp(22px,2.4vw,28px)/1.2 var(--f-title)}
+.acct-side ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.acct-side li{display:flex;gap:12px;align-items:flex-start;color:#c3ccdf;font-size:14.5px;line-height:1.45}
+.acct-side li::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;margin-top:1px;background:rgba(69,230,194,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2345e6c2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat;border:1px solid rgba(69,230,194,.3)}
+.vbody .acct-ecg{margin-top:auto;height:54px!important;width:100%!important;max-width:none;display:block;background:none!important}
+.acct-main{position:relative;padding:26px 30px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.acct-main .a-x{position:absolute;top:16px;inset-inline-end:16px}
+.atabs{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(148,170,220,.05);margin-inline-end:50px}
+.atabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--gold-grad);box-shadow:0 6px 16px rgba(226,184,74,.3);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.atabs:has(.atab[data-m="up"][aria-pressed="true"])::before{transform:translateX(100%)}
+[dir="rtl"] .atabs::before{left:auto;right:4px}
+[dir="rtl"] .atabs:has(.atab[data-m="up"][aria-pressed="true"])::before{transform:translateX(-100%)}
+.atab{position:relative;z-index:1;border:0;background:none;padding:10px 8px;border-radius:10px;font:700 14px/1 var(--f-display);color:var(--muted);transition:color .25s}
+.atab[aria-pressed="true"]{background:none;border:0;color:#0a1428}
+.vbody.acct .field{position:relative;gap:6px;margin-bottom:12px}
+.vbody.acct .field label{font:600 12.5px/1 var(--f-body);color:var(--muted);letter-spacing:.02em}
+.vbody.acct input,.vbody.acct select{height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(5,10,22,.35);padding:0 14px;font:500 15.5px var(--f-body);color:var(--ink);transition:border-color .2s,box-shadow .2s,background-color .2s;width:100%}
+:root[data-theme="light"] .vbody.acct input,:root[data-theme="light"] .vbody.acct select{background:#f6f8fc}
+.vbody.acct input:focus,.vbody.acct select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(226,184,74,.16)}
+.vbody.acct .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pwbox{position:relative}.pwbox input{padding-inline-end:46px}
+.pweye{position:absolute;top:50%;inset-inline-end:8px;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.pweye::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic-eye) center/contain no-repeat;mask:var(--ic-eye) center/contain no-repeat}
+.pweye[aria-pressed="true"]{color:var(--accent-2)}
+.telrow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr);gap:8px}
+.telrow select{-webkit-appearance:none;appearance:none;padding-inline-end:28px!important;background-image:var(--ic-chev)!important;background-repeat:no-repeat!important;background-position:calc(100% - 8px) 50%!important;background-size:15px!important;text-overflow:ellipsis}
+[dir="rtl"] .telrow select{background-position:8px 50%!important}
+.telrow select option{color:#0a1428;background:#fff}
+.vbody.acct .actions .btn{width:100%;height:50px;border-radius:13px;font-size:15.5px}
+.vbody.acct .note{font-size:12.5px;line-height:1.5}
+#a-msg:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(226,184,74,.1);border:1px solid rgba(226,184,74,.3);color:var(--ink)}
+#a-out{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+@media (max-width:760px){
+  #acct-dlg{width:100vw;max-width:100vw;max-height:94vh;margin:auto 0 0;border-radius:24px 24px 0 0}
+  #acct-dlg .vbody.acct{grid-template-columns:1fr;max-height:94vh;overflow-y:auto}
+  .acct-side{padding:22px 20px 16px;gap:10px}.acct-side ul,.acct-ecg{display:none}.acct-side h3{font-size:20px;margin:0}
+  .acct-main{padding:18px 18px 24px;overflow:visible}
+  dialog.viewer[open]#acct-dlg{animation:sheetIn .4s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+
+/* --- historique */
+#hist-dlg{width:min(760px,96vw)}
+#hist-dlg .vhead{display:flex;align-items:center;gap:12px}
+#hist-dlg .vhead strong::before{content:"";display:inline-block;width:20px;height:20px;margin-inline-end:10px;vertical-align:-4px;background:var(--accent);-webkit-mask:var(--ico-hist) center/contain no-repeat;mask:var(--ico-hist) center/contain no-repeat}
+.vbody.hist{padding:16px 18px 20px;gap:14px;max-height:calc(92vh - 72px)}
+.hx-tools{display:flex;flex-direction:column;gap:10px;position:sticky;top:-16px;z-index:2;padding:16px 0 10px;margin-top:-16px;background:var(--paper)}
+.hx-search{height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(5,10,22,.3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a0bd' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E") 13px 50%/17px no-repeat;padding:0 14px 0 40px;color:var(--ink);font:500 15px var(--f-body);width:100%}
+:root[data-theme="light"] .hx-search{background-color:#f6f8fc}
+.hx-search:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(226,184,74,.14)}
+.hx-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hx-chip{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12.5px/1 var(--f-display);cursor:pointer;transition:all .2s}
+.hx-chip[aria-pressed="true"]{color:#0a1428;background:var(--gold-grad);border-color:transparent}
+.hx-day{font:700 11px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px}
+.hx-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hx-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 12px 12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(148,170,220,.035);cursor:pointer;transition:transform .2s,border-color .2s,background-color .2s;text-align:start;color:var(--ink);font:inherit;width:100%}
+.hx-item:hover{transform:translateY(-1px);border-color:rgba(226,184,74,.4);background:rgba(226,184,74,.05)}
+.hx-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(226,184,74,.12);color:var(--accent-2);border:1px solid rgba(226,184,74,.25)}
+:root[data-theme="light"] .hx-ic{color:var(--accent)}
+.hx-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hx-item[data-k="cas"] .hx-ic,.hx-item[data-k="exam"] .hx-ic{background:rgba(69,230,194,.1);color:var(--aqua);border-color:rgba(69,230,194,.28)}
+.hx-t{min-width:0}.hx-t b{display:block;font:600 15px/1.3 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-t small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
+.hx-del{width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;opacity:.6;transition:all .2s}
+.hx-del::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13'/%3E%3C/svg%3E") center/contain no-repeat}
+.hx-item:hover .hx-del{opacity:1}.hx-del:hover{color:var(--crit);border-color:rgba(255,138,138,.35);background:rgba(255,138,138,.08)}
+.hx-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:40px 10px;color:var(--muted)}
+.hx-empty i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(226,184,74,.1);border:1px solid rgba(226,184,74,.25)}
+.hx-empty i::before{content:"";width:30px;height:30px;background:var(--accent);-webkit-mask:var(--ico-hist) center/contain no-repeat;mask:var(--ico-hist) center/contain no-repeat}
+.hx-empty b{color:var(--ink);font:700 17px var(--f-display)}
+@media (max-width:760px){#hist-dlg{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:24px 24px 0 0}.hx-del{opacity:1}}
+
+/* --- discussion */
+.chatwrap{background:none;border:0;box-shadow:none;padding:0;margin-top:4px;gap:16px;min-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.chatwrap .out-head{order:0}
+.chatwrap .out-head .label{display:flex;align-items:center;gap:10px;font:700 20px/1.2 var(--f-title);letter-spacing:0;text-transform:none;color:var(--ink)}
+.chatwrap .out-head .label::before{content:"";width:34px;height:34px;border-radius:11px;background:var(--logo-ecg) center/22px no-repeat,linear-gradient(160deg,#13244a,#0a1428);border:1px solid rgba(226,184,74,.35)}
+.chatwrap .thread{order:1;flex:1;gap:24px;padding:10px 0 8px}
+.chatwrap .chatopts{order:2;gap:8px}
+.chatwrap .composer{order:3}
+.msg{font-size:15.5px;line-height:1.65;animation:msgIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.u{background:linear-gradient(135deg,rgba(226,184,74,.24),rgba(226,184,74,.10));border:1px solid rgba(226,184,74,.32);border-radius:20px 20px 6px 20px;padding:11px 16px;max-width:min(78%,640px);color:var(--ink);white-space:pre-wrap}
+[dir="rtl"] .msg.u{border-radius:20px 20px 20px 6px}
+.msg.a{position:relative;background:none;border:0;border-radius:0;padding:4px 0 4px 48px;max-width:100%}
+.msg.a::before{content:"";position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:11px;background:var(--logo-ecg) center/22px no-repeat,linear-gradient(160deg,#13244a,#0a1428);border:1px solid rgba(226,184,74,.35);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+[dir="rtl"] .msg.a{padding:4px 48px 4px 0}[dir="rtl"] .msg.a::before{left:auto;right:0}
+.msg.a p{max-width:76ch}
+.msg.a h2,.msg.a h3,.msg.a h4{font:700 17px/1.3 var(--f-display);margin:18px 0 8px}
+.msg.a ul,.msg.a ol{padding-inline-start:22px}
+.msg.a li::marker{color:var(--accent)}
+:root[data-theme="light"] .msg.a strong{color:var(--ink)}
+.chatwrap .thread>.empty{display:none}
+.chat-hello{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(20px,6vh,60px) 0 10px}
+.chat-hello i{width:68px;height:68px;border-radius:22px;background:var(--logo-ecg) center/40px no-repeat,linear-gradient(160deg,#13244a,#0a1428);border:1px solid rgba(226,184,74,.4);box-shadow:0 0 0 8px rgba(226,184,74,.06),0 20px 40px rgba(0,0,0,.35);animation:helloPulse 2.4s ease-in-out infinite}
+@keyframes helloPulse{50%{box-shadow:0 0 0 14px rgba(226,184,74,.0),0 20px 40px rgba(0,0,0,.35)}}
+.chat-hello h3{margin:4px 0 0;font:700 clamp(22px,2.6vw,30px)/1.2 var(--f-title)}
+.chat-hello p{margin:0;color:var(--muted);max-width:52ch}
+.chat-sugg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:720px;margin-top:10px}
+.chat-sugg button{display:flex;flex-direction:column;gap:4px;text-align:start;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(148,170,220,.04);color:var(--ink);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,background-color .2s}
+.chat-sugg button:hover{transform:translateY(-2px);border-color:rgba(226,184,74,.45);background:rgba(226,184,74,.06)}
+.chat-sugg b{font:600 14.5px/1.35 var(--f-display)}.chat-sugg small{color:var(--muted);font-size:12.5px}
+.chatopts .chk{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:600 12.5px/1 var(--f-display);color:var(--muted);cursor:pointer;transition:all .2s;-webkit-user-select:none;user-select:none}
+.chatopts .chk input{width:15px;height:15px;accent-color:var(--accent);margin:0}
+.chatopts .chk:has(input:checked){color:var(--accent-2);border-color:rgba(226,184,74,.45);background:rgba(226,184,74,.08)}
+:root[data-theme="light"] .chatopts .chk:has(input:checked){color:var(--accent)}
+.chatopts #chat-new{margin-inline-start:auto;border-radius:999px}
+.chatwrap .composer{position:sticky;bottom:14px;z-index:5;display:flex;align-items:flex-end;gap:8px;padding:8px;padding-inline-start:18px;border-radius:24px;border:1px solid rgba(226,184,74,.3);
+  background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.chatwrap .composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(226,184,74,.14),0 18px 50px rgba(0,0,0,.35)}
+.chatwrap .composer textarea{flex:1;min-height:26px!important;max-height:220px;padding:12px 0;border:0;background:none;outline:0;resize:none;color:var(--ink);font:500 16px/1.5 var(--f-body);box-shadow:none}
+.chatwrap .composer .run,.chatwrap .composer .stop{width:46px;height:46px;padding:0;font-size:0;border-radius:15px;flex:none;display:grid;place-items:center}
+.chatwrap .composer .run::before{content:"";width:22px;height:22px;background:#0a1428;-webkit-mask:var(--ic-send) center/contain no-repeat;mask:var(--ic-send) center/contain no-repeat}
+.chatwrap .composer .stop::before{content:"";width:14px;height:14px;border-radius:3px;background:currentColor}
+.chatwrap .composer .run[disabled]{opacity:.45}
+@media (max-width:900px){.chatwrap{min-height:calc(100vh - 170px)}.chatwrap .composer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.chat-sugg{grid-template-columns:1fr}.msg.u{max-width:88%}.msg.a{padding-left:0;padding-top:44px}.msg.a::before{width:30px;height:30px;background-size:19px}[dir="rtl"] .msg.a{padding-right:0}.chatopts #chat-new{margin-inline-start:0}}
+@media (prefers-reduced-motion:reduce){dialog.viewer[open],.msg,.chat-hello i{animation:none}.atabs::before{transition:none}}
 </style>
 </head>
 <body>
@@ -493,7 +681,7 @@ body{background:
       <button class="btn btn-ghost btn-sm" type="button" id="chat-new">Nouvelle discussion</button>
     </div>
     <form class="composer" id="chat-form" autocomplete="off">
-      <textarea id="chat-in" rows="2" placeholder="Écris ta question… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"></textarea>
+      <textarea id="chat-in" rows="2" placeholder="Écris ta question à Sémio…"></textarea>
       <button class="btn btn-primary run" type="submit">Envoyer</button>
       <button class="btn btn-ghost stop" type="button" id="chat-stop" hidden>Arrêter</button>
     </form>
@@ -638,12 +826,12 @@ body{background:
 
   <div id="ts-box" class="tsbox" hidden></div>
   <dialog class="viewer" id="acct-dlg">
-    <div class="vhead"><strong>Compte Sémio</strong><span class="actions"><button class="btn btn-ghost btn-sm" id="a-close" type="button">Fermer</button></span></div>
-    <div class="vbody acct">
+    <div class="vhead"><strong>Compte Sémio</strong></div>
+    <div class="vbody acct"><div class="acct-side"><div class="acct-logo"><i></i><b>Sémio</b></div><h3>Ton espace pour apprendre la médecine</h3><ul><li>Ton historique sur tous tes appareils</li><li>Tes discussions, cas et cours sauvegardés</li><li>Gratuit et rapide à créer</li></ul><canvas class="acct-ecg" id="acct-ecg" aria-hidden="true"></canvas></div><div class="acct-main"><button class="btn btn-ghost btn-sm a-x" id="a-close" type="button" aria-label="Fermer">Fermer</button>
       <div class="atabs" id="a-tabs"><button type="button" class="atab" data-m="in" aria-pressed="true">Se connecter</button><button type="button" class="atab" data-m="up" aria-pressed="false">Créer un compte</button></div>
       <form id="a-in" autocomplete="on">
         <div class="field"><label for="a-email">E-mail</label><input type="email" id="a-email" autocomplete="email" required></div>
-        <div class="field"><label for="a-pw">Mot de passe</label><input type="password" id="a-pw" autocomplete="current-password" required></div>
+        <div class="field"><label for="a-pw">Mot de passe</label><div class="pwbox"><input type="password" id="a-pw" autocomplete="current-password" required><button class="pweye" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"></button></div></div>
         <div class="tswidget" id="ts-in"></div>
         <div class="actions"><button class="btn btn-primary btn-sm" id="a-signin" type="submit">Se connecter</button></div>
         <p class="note">Pas encore de compte ? Clique sur « Créer un compte » en haut.</p>
@@ -653,15 +841,16 @@ body{background:
         <div class="row2"><div class="field"><label for="u-first">Prénom</label><input type="text" id="u-first" autocomplete="given-name" required></div>
         <div class="field"><label for="u-last">Nom</label><input type="text" id="u-last" autocomplete="family-name" required></div></div>
         <div class="field"><label for="u-email">E-mail</label><input type="email" id="u-email" autocomplete="email" required></div>
-        <div class="field"><label for="u-pw">Mot de passe (6 caractères minimum)</label><input type="password" id="u-pw" autocomplete="new-password" required></div>
-        <div class="field"><label for="u-pw2">Confirme le mot de passe</label><input type="password" id="u-pw2" autocomplete="new-password" required></div>
+        <div class="field"><label for="u-tel">Téléphone</label><div class="telrow"><select id="u-cc" aria-label="Pays et indicatif" autocomplete="tel-country-code" data-notr></select><input type="tel" id="u-tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" required></div></div>
+        <div class="field"><label for="u-pw">Mot de passe (6 caractères minimum)</label><div class="pwbox"><input type="password" id="u-pw" autocomplete="new-password" required><button class="pweye" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"></button></div></div>
+        <div class="field"><label for="u-pw2">Confirme le mot de passe</label><div class="pwbox"><input type="password" id="u-pw2" autocomplete="new-password" required><button class="pweye" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"></button></div></div>
         <div class="tswidget" id="ts-up"></div>
         <div class="actions"><button class="btn btn-primary btn-sm" id="a-signup" type="submit">Créer mon compte</button></div>
         <p class="note">Ne mets jamais de nom ou d'information permettant de reconnaître un patient : l'historique est enregistré sur le serveur de Sémio.</p>
       </form>
       <div id="a-out" hidden><p>Connecté : <strong id="a-who"></strong></p><div class="actions"><button class="btn btn-ghost btn-sm" id="a-logout" type="button">Se déconnecter</button></div></div>
       <p class="note" id="a-msg" aria-live="polite"></p>
-    </div>
+    </div></div>
   </dialog>
   <dialog class="viewer" id="hist-dlg">
     <div class="vhead"><strong id="h-title">Mon historique</strong><span class="actions"><button class="btn btn-ghost btn-sm" id="h-close" type="button">Fermer</button></span></div>
@@ -1295,8 +1484,8 @@ const ACCT = (() => {
       return s?.at || null;
     },
     async signIn(email, password, captcha){ set(await call("token?grant_type=password", { email, password, gotrue_meta_security: { captcha_token: captcha } })); await HIST.migrate(); },
-    async signUp(email, password, first_name, last_name, captcha){
-      const j = await call("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email, password, data: { first_name, last_name }, gotrue_meta_security: { captcha_token: captcha } });
+    async signUp(email, password, first_name, last_name, captcha, phone){
+      const j = await call("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email, password, data: { first_name, last_name, phone }, gotrue_meta_security: { captcha_token: captcha } });
       if (j.access_token){ set(j); await HIST.migrate(); return "ok"; }
       return "confirm";
     },
@@ -1343,7 +1532,8 @@ const HIST = (() => {
 const H = (r, t) => ({ r, t });
 function renderAcct(){
   const b = $("acct-btn"); if (!b) return;
-  b.textContent = ACCT.email ? (ACCT.name || "Mon compte") : "Se connecter / S'inscrire";
+  b.textContent = ACCT.email ? (ACCT.name || "Mon compte") : "Se connecter";
+  b.dataset.in = ACCT.email ? "1" : ""; b.dataset.ini = ((ACCT.name || ACCT.email || "?").trim().charAt(0) || "?").toUpperCase();
   $("acct-note").textContent = ACCT.email ? (ACCT.name ? "Bonjour " + ACCT.name + " ! " : "Connecté. ") + "Ton historique est sauvegardé dans ton compte." : "Sans compte, ton historique reste seulement sur cet appareil.";
 }
 $("acct-btn").onclick = () => {
@@ -1385,12 +1575,14 @@ $("a-up").addEventListener("submit", async (e) => {
   const first = $("u-first").value.trim(), last = $("u-last").value.trim(), email = $("u-email").value.trim(), pw = $("u-pw").value, pw2 = $("u-pw2").value;
   if (!first || !last){ msg.textContent = "Entre ton prénom et ton nom."; return; }
   if (!email){ msg.textContent = "Entre ton e-mail."; return; }
+  const tel = window.semioPhone ? window.semioPhone() : "";
+  if (!tel){ msg.textContent = "Entre ton numéro de téléphone (choisis d'abord ton pays)."; return; }
   if (pw.length < 6){ msg.textContent = "Le mot de passe doit faire au moins 6 caractères."; return; }
   if (pw !== pw2){ msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
   const cap = tsGet("up"); if (!cap){ msg.textContent = "Valide d'abord la vérification anti-robot ci-dessus."; return; }
   msg.textContent = "Création du compte…";
   try{
-    const r = await ACCT.signUp(email, pw, first, last, cap);
+    const r = await ACCT.signUp(email, pw, first, last, cap, tel);
     $("u-pw").value = ""; $("u-pw2").value = "";
     if (r === "ok") $("acct-dlg").close();
     else { tsReset("up"); acctMode("in"); $("a-email").value = email; $("a-msg").textContent = "Compte créé ! Ouvre l'e-mail « Sémio » reçu à " + email + " (regarde aussi les spams) et clique sur le lien pour l'activer."; }
@@ -1398,21 +1590,38 @@ $("a-up").addEventListener("submit", async (e) => {
 });
 $("hist-btn").onclick = () => { $("hist-dlg").showModal(); showHistList(); };
 $("h-close").onclick = () => $("hist-dlg").close();
+const HX_IC = {"chat": "<path d=\"M4 5.5h16v10H9l-4.5 4v-4H4z\"/><path d=\"M8 9.5h8M8 12.5h5\"/>", "cas": "<path d=\"M6 3v6a4 4 0 0 0 8 0V3\"/><path d=\"M10 13v2.5a4.5 4.5 0 0 0 9 0V13\"/><circle cx=\"19\" cy=\"11\" r=\"2\"/>", "exam": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 15l4.5-4 4 3.5 3-2.5 5.5 4.5\"/>", "cours": "<path d=\"M4 5.5A2 2 0 0 1 6 3.5h13v15H6a2 2 0 0 0-2 2z\"/><path d=\"M4 20.5V5.5\"/>", "meca": "<circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"12\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><path d=\"M8.5 6h4a3 3 0 0 1 3 3v.5M8.5 18h4a3 3 0 0 0 3-3v-.5\"/>", "rech": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"m15 15 5.5 5.5\"/>"};
+let HX_F = "all", HX_Q = "";
 async function showHistList(){
   const body = $("h-body"); body.replaceChildren(el("div", "empty", "Chargement…"));
   $("h-title").textContent = "Mon historique";
   const items = await HIST.list();
-  if (!items.length){ body.replaceChildren(el("div", "empty", "Rien pour l'instant. Tes discussions, cas, examens, cours et recherches apparaîtront ici.")); return; }
-  const ul = el("ul", "hits");
-  items.forEach(it => {
-    const li = el("li"); const top = el("div", "src", (KINDS[it.kind] || it.kind) + " · " + new Date(it.updated_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }));
-    const t = el("div", "snip", it.title || "(sans titre)");
-    const act = el("div", "actions");
-    const o = el("button", "btn btn-ghost btn-sm", "Ouvrir"); o.type = "button"; o.onclick = () => showHistItem(it.id);
-    const d = el("button", "btn btn-ghost btn-sm", "Supprimer"); d.type = "button"; d.onclick = async () => { await HIST.remove(it.id); li.remove(); };
-    act.append(o, d); li.append(top, t, act); ul.append(li);
-  });
-  body.replaceChildren(ul);
+  if (!items.length){ const e = el("div", "hx-empty"); e.append(el("i"), el("b", null, "Rien pour l'instant"), el("span", null, "Tes discussions, cas, examens, cours et recherches apparaîtront ici.")); body.replaceChildren(e); return; }
+  const tools = el("div", "hx-tools"), q = el("input", "hx-search"), chips = el("div", "hx-chips"), list = el("div");
+  q.type = "search"; q.placeholder = "Rechercher dans l'historique…"; q.value = HX_Q; q.oninput = () => { HX_Q = q.value; draw(); };
+  const kinds = ["all", ...new Set(items.map(it => it.kind))]; if (!kinds.includes(HX_F)) HX_F = "all";
+  kinds.forEach(k => { const c = el("button", "hx-chip", k === "all" ? "Tout" : (KINDS[k] || k)); c.type = "button"; c.setAttribute("aria-pressed", String(k === HX_F));
+    c.onclick = () => { HX_F = k; chips.querySelectorAll(".hx-chip").forEach(x => x.setAttribute("aria-pressed", String(x === c))); draw(); }; chips.append(c); });
+  tools.append(q, chips); body.replaceChildren(tools, list);
+  function draw(){
+    const qq = HX_Q.trim().toLowerCase(), now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const L = items.filter(it => (HX_F === "all" || it.kind === HX_F) && (!qq || (it.title || "").toLowerCase().includes(qq)));
+    list.replaceChildren();
+    if (!L.length){ const e = el("div", "hx-empty"); e.append(el("i"), el("b", null, "Aucun résultat")); list.append(e); return; }
+    let cur = null, ul = null;
+    L.forEach(it => {
+      const t = new Date(it.updated_at).getTime(), g = t >= d0 ? "Aujourd'hui" : t >= d0 - 864e5 ? "Hier" : t >= d0 - 6 * 864e5 ? "Cette semaine" : "Plus ancien";
+      if (g !== cur){ cur = g; list.append(el("div", "hx-day", g)); ul = el("div", "hx-list"); list.append(ul); }
+      const row = el("div", "hx-item"); row.dataset.k = it.kind; row.tabIndex = 0; row.setAttribute("role", "button");
+      const ic = el("span", "hx-ic"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (HX_IC[it.kind] || HX_IC.chat) + '</svg>';
+      const tx = el("span", "hx-t"); tx.append(el("b", null, it.title || "(sans titre)"), el("small", null, (KINDS[it.kind] || it.kind) + " · " + new Date(it.updated_at).toLocaleString(LANG === "en" ? "en-GB" : LANG === "ar" ? "ar" : "fr-FR", t >= d0 - 864e5 ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" })));
+      const del = el("button", "hx-del"); del.type = "button"; del.setAttribute("aria-label", "Supprimer");
+      del.onclick = async (e) => { e.stopPropagation(); await HIST.remove(it.id); const k = items.indexOf(it); if (k >= 0) items.splice(k, 1); if (!items.length) showHistList(); else draw(); };
+      row.onclick = () => showHistItem(it.id); row.onkeydown = (e) => { if (e.key === "Enter") showHistItem(it.id); };
+      row.append(ic, tx, del); ul.append(row);
+    });
+  }
+  draw();
 }
 async function showHistItem(id){
   const body = $("h-body"); body.replaceChildren(el("div", "empty", "Chargement…"));
@@ -1836,6 +2045,7 @@ const I18N_RX = [
 ];
 Object.assign(I18N, {"Valide d'abord la vérification anti-robot ci-dessus.": ["Please complete the anti-bot check above first.", "أكمل أولاً التحقق من أنك لست روبوتاً أعلاه."], "Trop de questions en peu de temps : attends une minute puis réessaie.": ["Too many questions in a short time: wait a minute and try again.", "أسئلة كثيرة في وقت قصير: انتظر دقيقة ثم أعد المحاولة."]});
 Object.assign(I18N, {"Accueil": ["Home", "الرئيسية"], "Apprendre": ["Learn", "تعلّم"], "S'entraîner": ["Practise", "تدرّب"], "Chercher": ["Search", "ابحث"], "Discuter": ["Chat", "ناقش"], "Menu": ["Menu", "القائمة"], "Comprendre la médecine, pas seulement la réciter. Cas cliniques, cours expliqués, mécanismes, recherche et atlas 3D, au même endroit.": ["Understand medicine, don't just recite it. Clinical cases, explained lectures, mechanisms, research and a 3D atlas, all in one place.", "افهم الطب، لا تحفظه فقط. حالات سريرية، دروس مشروحة، آليات، بحث وأطلس ثلاثي الأبعاد في مكان واحد."], "Que veux-tu faire ?": ["What do you want to do?", "ماذا تريد أن تفعل؟"], "Ouvrir": ["Open", "افتح"], "Un atlas en 3D à faire tourner du bout des doigts : coupes, légendes et quiz sur près de 3 000 structures.": ["A 3D atlas you can spin with your fingertips: sections, labels and quizzes on nearly 3,000 structures.", "أطلس ثلاثي الأبعاد تديره بأطراف أصابعك: مقاطع وتسميات واختبارات على قرابة 3000 بنية."], "Pose n'importe quelle question : Sémio garde le fil de la conversation, comme un tuteur.": ["Ask any question: Sémio keeps track of the conversation, like a tutor.", "اطرح أي سؤال: يتابع سيميو المحادثة مثل مدرّس خاص."], "Saisis une observation : Sémio raisonne avec toi jusqu'au diagnostic et à la conduite à tenir.": ["Enter a case: Sémio reasons with you up to the diagnosis and management.", "أدخل حالة: يفكر سيميو معك حتى التشخيص وخطة العلاج."], "Radio, scanner, ECG, bilan sanguin : envoie une photo, Sémio l'analyse et t'explique.": ["X-ray, CT, ECG, blood tests: send a photo and Sémio analyses and explains it.", "أشعة، سكانر، تخطيط قلب، تحاليل: أرسل صورة ويحللها سيميو ويشرحها لك."], "Un sujet, et Sémio rédige un cours structuré, de la définition aux points clés.": ["One topic, and Sémio writes a structured lecture, from definition to key points.", "موضوع واحد، ويكتب سيميو درساً منظماً من التعريف إلى النقاط الأساسية."], "Un « pourquoi » ou un « comment » : la physiopathologie expliquée étape par étape.": ["A “why” or a “how”: pathophysiology explained step by step.", "سؤال «لماذا» أو «كيف»: الفيزيولوجيا المرضية مشروحة خطوة بخطوة."], "De vrais articles PubMed, résumés en français et cités un par un.": ["Real PubMed articles, summarised and cited one by one.", "مقالات حقيقية من PubMed، ملخّصة ومُستشهد بها واحدة واحدة."], "Tes livres en PDF restent sur ton appareil, et Sémio cherche dedans pour mieux te répondre.": ["Your PDF books stay on your device, and Sémio searches them to answer you better.", "تبقى كتبك بصيغة PDF على جهازك، ويبحث فيها سيميو ليجيبك أفضل."], "QCM d'entraînement derrière Sémio-2b": ["practice MCQs behind Sémio-2b", "سؤال متعدد الخيارات وراء Sémio-2b"], "structures dans l'atlas 3D": ["structures in the 3D atlas", "بنية في الأطلس ثلاثي الأبعاد"], "outils pour apprendre et réviser": ["tools to learn and revise", "أدوات للتعلم والمراجعة"], "langues : français, anglais, arabe": ["languages: French, English, Arabic", "لغات: الفرنسية، الإنجليزية، العربية"], "Reprendre ta discussion": ["Resume your conversation", "تابع محادثتك"], "MONITEUR": ["MONITOR", "الشاشة"], "Touche-moi": ["Tap me", "المسني"], "FC": ["HR", "النبض"], "PA": ["BP", "الضغط"], "Pose ta question à Sémio": ["Ask Sémio your question", "اطرح سؤالك على سيميو"], "Moniteur : touche-le pour accélérer le cœur": ["Monitor: tap it to speed up the heart", "الشاشة: المسها لتسريع القلب"], "Navigation": ["Navigation", "التنقل"], "Navigation rapide": ["Quick navigation", "تنقل سريع"]});
+Object.assign(I18N, {"Ton espace pour apprendre la médecine": ["Your space to learn medicine", "فضاؤك لتعلّم الطب"], "Ton historique sur tous tes appareils": ["Your history on all your devices", "سجلّك على كل أجهزتك"], "Tes discussions, cas et cours sauvegardés": ["Your chats, cases and lectures saved", "محادثاتك وحالاتك ودروسك محفوظة"], "Gratuit et rapide à créer": ["Free and quick to set up", "مجاني وسريع الإنشاء"], "Téléphone": ["Phone", "الهاتف"], "Pays et indicatif": ["Country and dialling code", "البلد ورمز الاتصال"], "Afficher le mot de passe": ["Show password", "إظهار كلمة المرور"], "Fermer": ["Close", "إغلاق"], "Entre ton numéro de téléphone (choisis d'abord ton pays).": ["Enter your phone number (choose your country first).", "أدخل رقم هاتفك (اختر بلدك أولاً)."], "Se connecter": ["Sign in", "تسجيل الدخول"], "Rien pour l'instant": ["Nothing yet", "لا شيء حتى الآن"], "Aucun résultat": ["No results", "لا توجد نتائج"], "Rechercher dans l'historique…": ["Search your history…", "ابحث في السجل…"], "Tout": ["All", "الكل"], "Aujourd'hui": ["Today", "اليوم"], "Hier": ["Yesterday", "أمس"], "Cette semaine": ["This week", "هذا الأسبوع"], "Plus ancien": ["Older", "أقدم"], "Supprimer": ["Delete", "حذف"], "Écris ta question à Sémio…": ["Ask Sémio your question…", "اكتب سؤالك لسيميو…"]});
 Object.assign(I18N, {"✓ Vérification anti-robot réussie": ["✓ Anti-bot check passed", "✓ تم التحقق بنجاح"]});
 let LANG = store.get("semio-lang") || "fr";
 const LI = () => (LANG === "en" ? 0 : 1);
@@ -2073,6 +2283,86 @@ document.querySelectorAll(".tool").forEach(c => c.addEventListener("pointermove"
   ["hist-btn", "acct-btn"].forEach(id => { const b = $(id); if (b) new MutationObserver(lab).observe(b, { childList: true, characterData: true, subtree: true }); });
   (mq.addEventListener ? mq.addEventListener("change", opts) : mq.addListener(opts)); ico(); lab(); opts(); }
 chips(); typer(); resume(); reveal(); syncTabs("home");
+})();
+
+</script>
+<script>
+// ===================== v2 : compte (téléphone, mot de passe visible), discussion, langue =====================
+(function(){
+const $ = id => document.getElementById(id), RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lang = () => document.documentElement.lang || "fr";
+
+// --- pays et indicatifs (le Maroc d'abord)
+const C = [["MA","Maroc","Morocco","المغرب",212],["DZ","Algérie","Algeria","الجزائر",213],["TN","Tunisie","Tunisia","تونس",216],["MR","Mauritanie","Mauritania","موريتانيا",222],["LY","Libye","Libya","ليبيا",218],["EG","Égypte","Egypt","مصر",20],
+ ["FR","France","France","فرنسا",33],["BE","Belgique","Belgium","بلجيكا",32],["CH","Suisse","Switzerland","سويسرا",41],["LU","Luxembourg","Luxembourg","لوكسمبورغ",352],["ES","Espagne","Spain","إسبانيا",34],["IT","Italie","Italy","إيطاليا",39],["DE","Allemagne","Germany","ألمانيا",49],["NL","Pays-Bas","Netherlands","هولندا",31],["PT","Portugal","Portugal","البرتغال",351],["GB","Royaume-Uni","United Kingdom","المملكة المتحدة",44],["IE","Irlande","Ireland","أيرلندا",353],
+ ["SN","Sénégal","Senegal","السنغال",221],["ML","Mali","Mali","مالي",223],["CI","Côte d'Ivoire","Côte d'Ivoire","ساحل العاج",225],["GN","Guinée","Guinea","غينيا",224],["BF","Burkina Faso","Burkina Faso","بوركينا فاسو",226],["NE","Niger","Niger","النيجر",227],["TD","Tchad","Chad","تشاد",235],["CM","Cameroun","Cameroon","الكاميرون",237],["GA","Gabon","Gabon","الغابون",241],["CG","Congo","Congo","الكونغو",242],["CD","RD Congo","DR Congo","الكونغو الديمقراطية",243],["BJ","Bénin","Benin","بنين",229],["TG","Togo","Togo","توغو",228],["MG","Madagascar","Madagascar","مدغشقر",261],["KM","Comores","Comoros","جزر القمر",269],["DJ","Djibouti","Djibouti","جيبوتي",253],["SD","Soudan","Sudan","السودان",249],["NG","Nigeria","Nigeria","نيجيريا",234],["GH","Ghana","Ghana","غانا",233],["KE","Kenya","Kenya","كينيا",254],["ET","Éthiopie","Ethiopia","إثيوبيا",251],["ZA","Afrique du Sud","South Africa","جنوب أفريقيا",27],
+ ["SA","Arabie saoudite","Saudi Arabia","السعودية",966],["AE","Émirats arabes unis","United Arab Emirates","الإمارات",971],["QA","Qatar","Qatar","قطر",974],["KW","Koweït","Kuwait","الكويت",965],["BH","Bahreïn","Bahrain","البحرين",973],["OM","Oman","Oman","عُمان",968],["JO","Jordanie","Jordan","الأردن",962],["LB","Liban","Lebanon","لبنان",961],["SY","Syrie","Syria","سوريا",963],["IQ","Irak","Iraq","العراق",964],["PS","Palestine","Palestine","فلسطين",970],["TR","Turquie","Türkiye","تركيا",90],
+ ["CA","Canada","Canada","كندا",1],["US","États-Unis","United States","الولايات المتحدة",1],["BR","Brésil","Brazil","البرازيل",55],["MX","Mexique","Mexico","المكسيك",52],["RU","Russie","Russia","روسيا",7],["CN","Chine","China","الصين",86],["IN","Inde","India","الهند",91],["PK","Pakistan","Pakistan","باكستان",92],["ID","Indonésie","Indonesia","إندونيسيا",62],["MY","Malaisie","Malaysia","ماليزيا",60]];
+const flag = iso => iso.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+const cc = $("u-cc");
+function fillCountries(){
+  if (!cc) return; const keep = cc.value || (localStorage.getItem("semio-cc") || "MA"), li = lang() === "en" ? 2 : lang() === "ar" ? 3 : 1;
+  const head = C.slice(0, 1), rest = C.slice(1).sort((a, b) => a[li].localeCompare(b[li], lang()));
+  cc.replaceChildren(...head.concat(rest).map(c => { const o = document.createElement("option"); o.value = c[0]; o.textContent = flag(c[0]) + " +" + c[4] + "  " + c[li]; return o; }));
+  cc.value = keep;
+}
+if (cc){ fillCountries(); cc.onchange = () => { try{ localStorage.setItem("semio-cc", cc.value); }catch{} }; }
+// numéro au format international : +212612345678
+window.semioPhone = () => {
+  const c = C.find(x => x[0] === (cc && cc.value)) || C[0];
+  let d = ($("u-tel").value || "").replace(/[^\d]/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith(String(c[4])) && d.length > 9) d = d.slice(String(c[4]).length);
+  d = d.replace(/^0+/, "");
+  return d.length >= 6 && d.length <= 12 ? "+" + c[4] + d : "";
+};
+
+// --- œil pour afficher le mot de passe
+document.querySelectorAll(".pweye").forEach(b => b.onclick = () => {
+  const i = b.parentElement.querySelector("input"), on = i.type === "password"; i.type = on ? "text" : "password"; b.setAttribute("aria-pressed", String(on));
+});
+
+// --- petit tracé ECG dans le panneau du compte
+{ const cv = $("acct-ecg"), dlg = $("acct-dlg");
+  if (cv && !RM){ const cx = cv.getContext("2d"); let x = 0, ph = 0, py = null, last = 0, W = 0, H = 0, run = false;
+    const g = (u, c, w, a) => a * Math.exp(-((u - c) / w) * ((u - c) / w)), f = u => g(u, .16, .035, .11) + g(u, .285, .01, -.13) + g(u, .3, .009, 1) + g(u, .318, .012, -.28) + g(u, .52, .055, .24);
+    const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); x = 0; py = null; };
+    const step = t => { if (!dlg.open){ run = false; return; } requestAnimationFrame(step); const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; if (!W) return;
+      const sp = W / 2.6, n = Math.max(1, Math.ceil(sp * dt / 2)); cx.lineWidth = 2; cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = "#45e6c2"; cx.shadowColor = "rgba(69,230,194,.8)"; cx.shadowBlur = 8;
+      for (let k = 0; k < n; k++){ const ox = x; x += sp * dt / n; ph += dt / n * 1.2; const wrap = x > W; if (wrap) x = 0; const y = H * .68 - f(ph % 1) * H * .6;
+        cx.clearRect(x, 0, 20, H); if (py != null && !wrap){ cx.beginPath(); cx.moveTo(ox, py); cx.lineTo(x, y); cx.stroke(); } py = wrap ? null : y; } };
+    new MutationObserver(() => { if (dlg.open && !run){ run = true; setTimeout(() => { size(); last = 0; requestAnimationFrame(step); }, 60); } }).observe(dlg, { attributes: true, attributeFilter: ["open"] });
+  } }
+
+// --- discussion : accueil avec suggestions, zone de texte qui grandit
+const SUG = {
+  fr: [["Explique-moi le syndrome néphrotique", "Cours express"], ["Pourquoi la cirrhose donne-t-elle une ascite ?", "Mécanisme"], ["Douleur thoracique aux urgences : que faire ?", "Conduite à tenir"], ["5 QCM sur l'insuffisance cardiaque", "Révision"]],
+  en: [["Explain nephrotic syndrome to me", "Quick lecture"], ["Why does cirrhosis cause ascites?", "Mechanism"], ["Chest pain in the ER: what to do?", "Management"], ["5 MCQs on heart failure", "Revision"]],
+  ar: [["اشرح لي المتلازمة الكلوية", "درس سريع"], ["لماذا يسبب تليف الكبد الاستسقاء؟", "آلية"], ["ألم صدري في المستعجلات: ماذا أفعل؟", "خطة العلاج"], ["5 أسئلة متعددة الخيارات عن قصور القلب", "مراجعة"]],
+};
+const HELLO = { fr: ["Bonjour, je suis Sémio", "Pose n'importe quelle question de médecine : un cours, un doute, un cas, une révision. Je garde le fil de la conversation."],
+  en: ["Hi, I'm Sémio", "Ask any medical question: a lecture, a doubt, a case, a revision. I keep track of the conversation."],
+  ar: ["مرحباً، أنا سيميو", "اطرح أي سؤال طبي: درس، شك، حالة أو مراجعة. أتابع معك المحادثة."] };
+const th = $("chat-thread"), box = $("chat-in");
+function hello(){
+  if (!th) return; const only = [...th.children].every(c => c.classList.contains("empty") || c.classList.contains("chat-hello"));
+  let h = th.querySelector(".chat-hello");
+  if (!only){ if (h) h.remove(); return; }
+  if (h && h.dataset.l === lang()) return; if (h) h.remove();
+  const L = HELLO[lang()] || HELLO.fr, S = SUG[lang()] || SUG.fr;
+  h = document.createElement("div"); h.className = "chat-hello"; h.dataset.l = lang(); h.setAttribute("data-notr", "");
+  const i = document.createElement("i"), t = document.createElement("h3"), p = document.createElement("p"), g = document.createElement("div");
+  t.textContent = L[0]; p.textContent = L[1]; g.className = "chat-sugg";
+  S.forEach(([q, k]) => { const b = document.createElement("button"); b.type = "button"; const bb = document.createElement("b"), sm = document.createElement("small"); bb.textContent = q; sm.textContent = k; b.append(bb, sm);
+    b.onclick = () => { box.value = q; grow(); $("chat-form").requestSubmit(); }; g.append(b); });
+  h.append(i, t, p, g); th.prepend(h);
+}
+if (th){ new MutationObserver(() => hello()).observe(th, { childList: true }); new MutationObserver(() => { hello(); fillCountries(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); hello(); }
+function grow(){ if (!box) return; box.style.height = "auto"; box.style.height = Math.min(220, box.scrollHeight) + "px"; }
+if (box){ box.rows = 1; box.addEventListener("input", grow); $("chat-form").addEventListener("submit", () => setTimeout(grow, 0)); }
+
+// --- langue : toujours en abrégé dans la barre du haut
+{ const ls = $("lang-sel"), S = { fr: "FR", en: "EN", ar: "ع" }; if (ls) [...ls.options].forEach(o => o.textContent = S[o.value] || o.textContent); }
 })();
 
 </script>

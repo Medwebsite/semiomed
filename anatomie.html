@@ -1,5 +1,120 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230b1a3a'/%3E%3Cpath d='M3 18h7l3-8 4 16 3-12 2 4h9' fill='none' stroke='%23d4af37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style>
+<html lang="fr"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230b1a3a'/%3E%3Cpath d='M3 18h7l3-8 4 16 3-12 2 4h9' fill='none' stroke='%23d4af37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}
+/* ===================== Nouvel accueil de Corpus 3D ===================== */
+:root{--hbg:#f3f6fa;--hcard:#ffffff;--hline:#e0e6ef;--hfg:#0f1b2d;--hmut:#5b6a80;--hgold:#c99a2e;--haqua:#0f9fb0;--hshadow:0 14px 34px rgba(16,32,64,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hbg:#070c16;--hcard:#0f1726;--hline:rgba(148,170,220,.14);--hfg:#edf1fa;--hmut:#93a0bd;--hgold:#e2b84a;--haqua:#45e6c2;--hshadow:0 18px 40px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--hbg:#070c16;--hcard:#0f1726;--hline:rgba(148,170,220,.14);--hfg:#edf1fa;--hmut:#93a0bd;--hgold:#e2b84a;--haqua:#45e6c2;--hshadow:0 18px 40px rgba(0,0,0,.35)}
+#home{background:radial-gradient(900px 520px at 100% -10%,rgba(69,230,194,.10),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(56,92,190,.12),transparent 60%),var(--hbg);color:var(--hfg);gap:26px;padding-block:0 30px}
+#home>*{width:100%;max-width:1240px;margin-inline:auto;flex-shrink:0}
+
+/* --- barre du haut */
+#home header.top{position:sticky;top:0;z-index:20;max-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));width:auto;padding:12px max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--hbg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--hline)}
+#home header.top>*{flex-shrink:0}
+#home .brand{display:flex;align-items:center;gap:10px;font-size:21px}
+#home .brand .lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,#12233f,#0a1426);border:1px solid rgba(69,230,194,.35);flex:none}
+#home .brand .lg svg{width:20px;height:20px;fill:none;stroke:#45e6c2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home .brand small{font-size:11.5px}
+#home .hs{flex:1 1 280px;max-width:520px}
+#home #hq{padding:11px 14px 11px 40px;border-radius:12px;background:var(--hcard) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a0bd' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E") 13px 50%/18px no-repeat;border-color:var(--hline);color:var(--hfg);font-size:14.5px;transition:border-color .2s,box-shadow .2s}
+#home #hq:focus{outline:0;border-color:var(--haqua);box-shadow:0 0 0 4px color-mix(in srgb,var(--haqua) 18%,transparent)}
+#home #semioLink{font-weight:600}
+
+/* --- grand bandeau */
+.ah{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:10px;border-radius:28px;padding:clamp(24px,4vw,52px);
+  background:radial-gradient(520px 420px at 72% 52%,rgba(69,230,194,.20),transparent 62%),radial-gradient(600px 300px at 0% 0%,rgba(226,184,74,.12),transparent 60%),linear-gradient(160deg,#0f1d38,#080f1e 72%);
+  border:1px solid rgba(69,230,194,.22);box-shadow:0 30px 80px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.05);color:#edf1fa;min-height:460px}
+.ah::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(69,230,194,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(69,230,194,.06) 1px,transparent 1px);background-size:18px 18px;-webkit-mask-image:radial-gradient(60% 80% at 75% 50%,#000,transparent);mask-image:radial-gradient(60% 80% at 75% 50%,#000,transparent)}
+.ah>*{position:relative}
+.ah-k{display:inline-flex;align-items:center;gap:8px;font:600 11.5px/1 var(--text);letter-spacing:.18em;text-transform:uppercase;color:#45e6c2}
+.ah-k::before{content:"";width:7px;height:7px;border-radius:50%;background:#45e6c2;box-shadow:0 0 10px #45e6c2}
+.ah h1{font:700 clamp(36px,5.2vw,64px)/1.02 var(--display);letter-spacing:-.025em;margin:16px 0 16px;max-width:13ch;
+  background:linear-gradient(180deg,#ffffff 30%,#bfeee4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ah h1 em{font-style:normal;background:linear-gradient(100deg,#45e6c2,#7cf0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ah p{font-size:clamp(15px,1.4vw,17.5px);line-height:1.6;color:#b9c4da;max-width:44ch;margin:0 0 24px}
+.ah-cta{display:flex;flex-wrap:wrap;gap:10px}
+.ah-btn,.ah-btn2{display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:13px;font:700 14.5px/1 var(--display);text-decoration:none;transition:transform .15s,box-shadow .25s,background-color .2s}
+.ah-btn{background:linear-gradient(180deg,#5ff0cf,#2fc9a8);color:#04221c;box-shadow:0 8px 24px rgba(69,230,194,.32)}
+.ah-btn:hover{box-shadow:0 10px 30px rgba(69,230,194,.45);transform:translateY(-1px)}
+.ah-btn2{color:#edf1fa;border:1px solid rgba(237,241,250,.22);background:rgba(255,255,255,.04)}
+.ah-btn2:hover{background:rgba(255,255,255,.09)}
+.ah-btn:active,.ah-btn2:active{transform:scale(.97)}
+.ah-stats{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}
+.ah-stats b{display:block;font:700 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.ah-stats span{font-size:12.5px;color:#93a0bd}
+/* le cœur qui tourne */
+.ah-spin{position:relative;display:block;aspect-ratio:1;width:min(100%,460px);justify-self:center;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;text-decoration:none;outline:0}
+.ah-spin:active{cursor:grabbing}
+.ah-orbit,.ah-orbit::before,.ah-orbit::after{position:absolute;border-radius:50%;pointer-events:none}
+.ah-orbit{inset:8%;border:1px solid rgba(69,230,194,.18);animation:orbit 40s linear infinite}
+.ah-orbit::before{content:"";inset:-7%;border:1px dashed rgba(69,230,194,.16)}
+.ah-orbit::after{content:"";width:8px;height:8px;top:-4px;left:calc(50% - 4px);background:#45e6c2;box-shadow:0 0 12px #45e6c2}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.ah-floor{position:absolute;left:22%;right:22%;bottom:9%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(69,230,194,.42),transparent);filter:blur(2px)}
+.ah-sprite{position:absolute;inset:4%;background-repeat:no-repeat;background-size:600% 600%;filter:drop-shadow(0 24px 34px rgba(0,0,0,.55));opacity:0;transition:opacity .8s}
+.ah-sprite.ready{opacity:1}
+.ah-dots{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.ah-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid rgba(69,230,194,.55);background:transparent;cursor:pointer;transition:background-color .2s,transform .2s}
+.ah-dots button[aria-pressed="true"]{background:#45e6c2;box-shadow:0 0 10px #45e6c2;transform:scale(1.25)}
+.ah-hint{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:600 12px/1 var(--text);color:#bfeee4;background:rgba(4,10,20,.6);border:1px solid rgba(69,230,194,.3);border-radius:999px;padding:7px 12px;backdrop-filter:blur(6px)}
+.ah-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- sections */
+.ah-sec h2,#cat h2{font:700 clamp(19px,1.8vw,23px)/1.2 var(--display);letter-spacing:-.01em;margin:0 0 14px;color:var(--hfg)}
+.ah-sec h2 small{font:500 13px var(--text);color:var(--hmut);margin-inline-start:10px;letter-spacing:0}
+.feat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.fc{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:290px;border-radius:20px;overflow:hidden;text-decoration:none;color:#edf1fa;scroll-snap-align:start;
+  background:radial-gradient(280px 220px at 50% 38%,rgba(69,230,194,.20),transparent 70%),linear-gradient(170deg,#132442,#0a1224);border:1px solid rgba(148,170,220,.16);box-shadow:var(--hshadow);transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.fc img{position:absolute;inset:6% 8% 34%;width:84%;height:60%;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.fc:hover{transform:translateY(-5px);border-color:rgba(69,230,194,.5)}
+.fc:hover img{transform:scale(1.07) rotate(-2deg)}
+.fc .tx{position:relative;padding:16px 18px 18px;background:linear-gradient(180deg,transparent,rgba(5,10,20,.85) 40%)}
+.fc .tag{display:inline-block;font:700 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:#45e6c2;background:rgba(69,230,194,.12);border:1px solid rgba(69,230,194,.3);border-radius:6px;padding:5px 7px;margin-bottom:9px}
+.fc .tag.gold{color:#e2b84a;background:rgba(226,184,74,.12);border-color:rgba(226,184,74,.35)}
+.fc b{display:block;font:700 17px/1.2 var(--display)}
+.fc small{display:block;margin-top:4px;color:#a9b5cc;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* --- régions en onglets + catalogue */
+#home .hbody{grid-template-columns:1fr;gap:16px}
+#home #regions{position:sticky;top:64px;z-index:10;flex-direction:row;gap:8px;overflow-x:auto;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--hcard) 88%,transparent);border:1px solid var(--hline);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--hshadow);scrollbar-width:none}
+#home #regions::-webkit-scrollbar{display:none}
+#home .reg{flex:1 0 auto;min-height:0;height:60px;justify-content:center;gap:10px;padding:6px 16px 6px 10px;border-radius:13px;border:1px solid transparent;color:var(--hmut);background:none;font:600 14px var(--display);transition:background-color .2s,color .2s}
+#home .reg span{flex:none;text-align:start}
+#home .reg img{width:auto;height:48px;opacity:.55;order:-1;transition:opacity .2s,transform .3s}
+#home .reg:hover{color:var(--hfg);background:color-mix(in srgb,var(--haqua) 7%,transparent)}
+#home .reg:hover img{opacity:.85;transform:translateY(-2px)}
+#home .reg.on{color:var(--hfg);background:color-mix(in srgb,var(--haqua) 14%,transparent);border-color:color-mix(in srgb,var(--haqua) 45%,transparent)}
+#home .reg.on img{opacity:1}
+#home #cat{gap:30px}
+#home .cards{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+#home .card{border-radius:18px;border-color:var(--hline);background:var(--hcard);box-shadow:none;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s}
+#home .card img{background:radial-gradient(70% 60% at 50% 42%,color-mix(in srgb,var(--haqua) 16%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--hfg) 4%,var(--hcard)),var(--hcard));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#home .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--haqua) 55%,transparent);box-shadow:var(--hshadow)}
+#home .card:hover img{transform:scale(1.05)}
+#home .ct{border-top:1px solid var(--hline);padding:11px 13px 13px}
+#home .ct b{font-size:12.5px;letter-spacing:.06em}
+#home .ct small{color:var(--hmut)}
+#home #credit{opacity:.8}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+  .ah{grid-template-columns:1fr;min-height:0;padding:26px 20px 22px;border-radius:24px}
+  .ah-spin{width:min(84vw,360px);order:-1;margin:-6px auto -4px}
+  .ah h1{font-size:clamp(32px,9vw,44px)}
+  .ah-stats{gap:20px;margin-top:22px}
+  #home header.top{gap:8px 10px;position:relative}
+  #home .hs{order:3;flex-basis:100%;max-width:none}
+  #home #regions{top:8px;padding:6px;gap:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  #home .reg{flex-direction:column;justify-content:center;align-items:center;height:auto;padding:6px 2px;gap:4px;font-size:10.5px;min-width:0}
+  #home .reg span{text-align:center;line-height:1.15;white-space:normal}
+  #home .reg img{order:0;height:34px;width:auto}
+  #home .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .feat{grid-auto-columns:72%}
+  .fc{min-height:250px}
+}
+@media (prefers-reduced-motion:reduce){.ah-orbit{animation:none}.rv{opacity:1;transform:none;transition:none}.fc,.fc img,#home .card,#home .card img{transition:none}}
+</style>
 <script>window.SEMIO_URL="./";window.ATLAS_MODELS="";window.ATLAS_THUMBS=""</script>
 <title>Corpus 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -166,13 +281,26 @@ p{margin:0;line-height:1.5}
 <div id="home">
   <header class="top">
     <a id="semioLink" class="btnlink" hidden>← Sémio</a>
-    <div class="brand">Corpus 3D<small data-t="sub"></small></div>
+    <div class="brand"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M6.5 9.5l5.5 1.5 5.5-1.5M9.5 21l2.5-7 2.5 7"/></svg></span><span>Corpus 3D<small data-t="sub"></small></span></div>
     <div class="hs"><input id="hq" type="search" autocomplete="off"><div id="hres" class="reslist" hidden></div></div>
     <div class="row ctl">
       <div class="seg"><button id="lgFR" type="button" lang="fr" aria-label="Français">FR</button><button id="lgEN" type="button" lang="en" aria-label="English">EN</button></div>
       <button id="theme" type="button"></button>
     </div>
   </header>
+  <section class="ah rv">
+    <div class="ah-txt">
+      <span class="ah-k" data-t="hk"></span>
+      <h1><span data-t="hh1"></span> <em data-t="hh2"></em><span data-t="hh3"></span></h1>
+      <p data-t="hp"></p>
+      <div class="ah-cta"><a class="ah-btn" href="#corps-tout" data-t="hgo"></a><a class="ah-btn2" id="openModel" href="#tronc-coeur" data-t="oHeart"></a></div>
+      <div class="ah-stats"><div><b data-count="2950">2 950</b><span data-t="hs1"></span></div><div><b id="nPl" data-count="150">150</b><span data-t="hs2"></span></div><div><b data-count="5">5</b><span data-t="hs3"></span></div></div>
+    </div>
+    <a class="ah-spin" id="spin" href="#tronc-coeur" draggable="false"><span class="ah-orbit"></span><span class="ah-floor"></span><span class="ah-sprite" id="sprite"></span>
+      <span class="ah-dots" id="spinDots"></span><span class="ah-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><span data-t="hdrag"></span></span></a>
+  </section>
+  <section class="ah-sec rv"><h2 data-t="hfeat"></h2><div class="feat" id="feat"></div></section>
+  <h2 class="ah-all rv" data-t="hall" style="margin-block:0 -12px;font:700 clamp(19px,1.8vw,23px)/1.2 var(--display);letter-spacing:-.01em"></h2>
   <div class="hbody">
     <nav id="regions"></nav>
     <main id="cat"></main>
@@ -415,7 +543,7 @@ function inPreset(p,m){const u=m.userData;if(p.sys.indexOf(u.s)<0)return false;i
 function rescope(){scope.clear();if(cur)for(const m of meshes)if(inPreset(cur,m))scope.add(m)}
 const FIG='<svg viewBox="0 0 40 56" width="30" height="42" aria-hidden="true"><circle class="fh" cx="20" cy="7" r="5.5"/><rect class="ft" x="13" y="14" width="14" height="20" rx="3"/><rect class="fa" x="6.5" y="14" width="5" height="22" rx="2.5"/><rect class="fa" x="28.5" y="14" width="5" height="22" rx="2.5"/><rect class="fl" x="13" y="35" width="6.3" height="20" rx="3"/><rect class="fl" x="20.7" y="35" width="6.3" height="20" rx="3"/></svg>';
 function renderHome(){const nav=$('#regions');nav.innerHTML='';Object.keys(RG).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='reg r-'+r+(r===region?' on':'');b.innerHTML='<span>'+t('r_'+r)+'</span><img src="'+TD+'reg-'+r+'.webp" alt="" loading="lazy">';
-  b.onclick=()=>{region=r;renderHome();$('#home').scrollTop=0};nav.appendChild(b)});
+  b.onclick=()=>{region=r;renderHome();{const h=$('#home'),c=h.querySelector('.hbody'),hd=h.querySelector('header.top');if(c){const off=(hd&&getComputedStyle(hd).position==='sticky')?hd.offsetHeight:0,t=h.scrollTop+c.getBoundingClientRect().top-h.getBoundingClientRect().top-off-8;if(h.scrollTop>t)h.scrollTop=t}}};nav.appendChild(b)});
  const cat=$('#cat');cat.innerHTML='';GORD.forEach(g=>{const list=PR.filter(p=>p.r===region&&p.g===g);if(!list.length)return;
   const sec=document.createElement('section');sec.innerHTML='<h2>'+t('g_'+g)+'</h2>';const grid=document.createElement('div');grid.className='cards';
   list.forEach(p=>{const a=document.createElement('a');a.className='card';a.href='#'+p.id;const fr=ST.lang==='fr';
@@ -786,6 +914,7 @@ const HELP={fr:{views:['Vues','Choisir un angle : face, dos, profil, dessus, des
  en:{views:['Views','Pick an angle: front, back, side, top, bottom.'],ghost:['X-ray','Makes everything except the selection transparent, to see it in context.'],center:['Center','Centers the camera on the selection (or the whole model).'],isolate:['Isolate','Shows only the selected structure(s). Tap again to show all.'],multi:['Multi','Lets you select several structures in a row.'],hide:['Hide','Hides the selected structure to see what lies beneath.'],undo:['Undo','Undoes the last action (hide, isolate…).'],cut:['Section','Cuts the model with a sliding plane (sagittal, coronal or transverse), like an anatomical section.'],labels:['Labels','Shows structure names with leader lines, like an atlas. Tap a name to open its card.'],resetAll:['Reset','Returns to the plate\'s starting view.']}};
 let hintT=0;function hint(k,need){const H=HELP[ST.lang==='en'?'en':'fr'][k];if(!H)return;const el=document.getElementById('hint');el.innerHTML='';const b=document.createElement('b');b.textContent=H[0];el.appendChild(b);el.appendChild(document.createTextNode(H[1]+(need?(ST.lang==='en'?' Tap a structure first.':' Touchez d\'abord une structure.'):'')));el.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>{el.hidden=true},need?3200:2400)}
 document.getElementById('tools').addEventListener('click',e=>{let b=e.target.closest('button');if(!b){b=[...e.currentTarget.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})}if(!b)return;const k=b.querySelector('span').dataset.t;if(b.disabled)hint(k,true);else{try{const n=+(localStorage.getItem('hint_'+k)||0);if(n<2||b.disabled){localStorage.setItem('hint_'+k,n+1);hint(k,false)}}catch(_){hint(k,false)}}});
+Object.assign(TX.fr,{"hk": "Atlas d'anatomie 3D", "hh1": "Le corps humain,", "hh2": "en 3D", "hh3": ", sous tes doigts.", "hp": "Fais-le tourner, coupe-le, isole et légende près de 3 000 structures. Chaque planche s'ouvre en un clic, avec sa fiche et son quiz.", "hgo": "Explorer le corps entier", "hheart": "Ouvrir le cœur", "hs1": "structures", "hs2": "planches", "hs3": "régions du corps", "hdrag": "Fais-le tourner", "hfeat": "À la une", "hall": "Toutes les planches", "tagCut": "Coupe", "tagCirc": "Circulation", "tagEar": "Oreille", "tagLung": "Respiration", "tagCont": "Reprendre", "oHeart": "Ouvrir le cœur", "oBrain": "Ouvrir le cerveau", "oLungs": "Ouvrir les poumons", "oSkel": "Ouvrir le squelette"});Object.assign(TX.en,{"hk": "3D anatomy atlas", "hh1": "The human body,", "hh2": "in 3D", "hh3": ", at your fingertips.", "hp": "Spin it, slice it, isolate and label nearly 3,000 structures. Every plate opens in one click, with its notes and its quiz.", "hgo": "Explore the whole body", "hheart": "Open the heart", "hs1": "structures", "hs2": "plates", "hs3": "body regions", "hdrag": "Drag to spin", "hfeat": "Featured", "hall": "All plates", "tagCut": "Section", "tagCirc": "Circulation", "tagEar": "Ear", "tagLung": "Breathing", "tagCont": "Continue", "oHeart": "Open the heart", "oBrain": "Open the brain", "oLungs": "Open the lungs", "oSkel": "Open the skeleton"});
 function applyUI(){root.lang=ST.lang;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});document.querySelectorAll('#tools button').forEach(b=>{const k=b.querySelector('span').dataset.t,H=HELP[ST.lang==='en'?'en':'fr'][k];b.title=b.querySelector('span').textContent+(H?' — '+H[1]:'');let x=b.querySelector('.sh');if(!x){x=document.createElement('i');x.className='sh';x.style.fontStyle='normal';b.appendChild(x)}x.textContent=H?H[0]:b.querySelector('span').textContent});
   $('#q').placeholder=t('search');$('#hq').placeholder=t('hsearch');cv.setAttribute('aria-label',t('cv'));$('#theme').textContent=isDark()?t('light'):t('dark');
   $('#lgFR').classList.toggle('on',ST.lang==='fr');$('#lgEN').classList.toggle('on',ST.lang==='en');
@@ -800,6 +929,73 @@ $('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';save();apply
 if(SEMIO){const l=$('#semioLink');l.href=SEMIO;l.hidden=false}
 loop();route();applyUI();
 window.__atlas={meshes,select,setMode,setLang,setSex,sysOn,refresh,fly,syncLayers,PR,open:openPreset,scope,isReady:()=>ready,idle:()=>!anim&&!dirty,go};
+
+// --- nouvel accueil
+// ===================== Nouvel accueil de Corpus 3D : cœur qui tourne, « À la une », reprise =====================
+(function(){
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, fr = () => ST.lang === 'fr';
+const FEAT = [['tete-coupe-flechsig','tagCut'],['tete-coupe-charcot','tagCut'],['corps-circ-pulmonaire','tagCirc'],['corps-aorte','tagCirc'],['tete-caisse-tympan','tagEar'],['tronc-arbre-bronchique','tagLung'],['tete-oreille-scanner','tagEar']];
+function last(){ try{ return localStorage.getItem('c3d-last'); }catch(e){ return null; } }
+function remember(){ const h = location.hash.slice(1); if (PR.some(p => p.id === h)) try{ localStorage.setItem('c3d-last', h); }catch(e){} }
+addEventListener('hashchange', remember); remember();
+
+function renderFeat(){
+  const box = document.getElementById('feat'); if (!box) return; box.replaceChildren();
+  const L = last(), items = [];
+  if (L && PR.some(p => p.id === L)) items.push([L, 'tagCont', 'gold']);
+  FEAT.forEach(([id, tg]) => { if (id !== L && PR.some(p => p.id === id)) items.push([id, tg, '']); });
+  items.forEach(([id, tg, cl]) => { const p = PR.find(x => x.id === id), a = document.createElement('a');
+    a.className = 'fc'; a.href = '#' + id;
+    a.innerHTML = '<img src="' + TD + id + '.webp" alt="" loading="lazy"><span class="tx"><span class="tag ' + cl + '">' + esc(t(tg)) + '</span><b>' + esc(fr() ? p.fr : p.en) + '</b><small>' + esc(fr() ? p.sfr : p.sen) + '</small></span>';
+    box.appendChild(a); });
+  const n = document.getElementById('nPl'); if (n && !n.dataset.done) n.dataset.count = PR.length;
+}
+const _rh = renderHome; renderHome = function(){ _rh(); renderFeat(); };
+
+// --- apparition douce et chiffres qui défilent
+function reveal(){
+  const els = [...document.querySelectorAll('#home .rv')];
+  if (RM || !('IntersectionObserver' in window)){ els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+  els.forEach((e, k) => { e.style.transitionDelay = Math.min(k, 6) * .07 + 's'; io.observe(e); });
+}
+function counts(){
+  document.querySelectorAll('#home [data-count]').forEach(b => { if (b.dataset.done) return; b.dataset.done = 1; const to = +b.dataset.count, t0 = performance.now(), D = 1300;
+    const f = tt => { const k = Math.min(1, (tt - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(to * e).toLocaleString(fr() ? 'fr-FR' : 'en-US'); if (k < 1) requestAnimationFrame(f); };
+    if (RM) b.textContent = to.toLocaleString(fr() ? 'fr-FR' : 'en-US'); else requestAnimationFrame(f); });
+}
+
+// --- le cœur qui tourne : 36 vues rendues avec le moteur de l'atlas ; on le fait tourner au doigt, un tap l'ouvre
+{ const el = document.getElementById('spin'), sp = document.getElementById('sprite'), N = 36, C = 6;
+  // un modèle différent à chaque visite : cœur, cerveau, poumons, squelette ; les points permettent de changer
+  const MODELS = [['heart-spin','tronc-coeur','oHeart'],['brain-spin','tete-encephale','oBrain'],['lungs-spin','tronc-respiratoire-isole','oLungs'],['skeleton-spin','corps-os','oSkel']];
+  let mi = 0; try{ mi = (+(localStorage.getItem('c3d-spin') || -1) + 1) % MODELS.length; localStorage.setItem('c3d-spin', mi); }catch(_){}
+  const dots = document.getElementById('spinDots'), btn = document.getElementById('openModel');
+  const cache = {};
+  function useModel(i){ mi = i; const [file, id, key] = MODELS[i]; el.href = '#' + id; btn.href = '#' + id; btn.dataset.t = key; btn.textContent = t(key);
+    dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    sp.classList.remove('ready'); const go = src => { sp.style.backgroundImage = 'url(' + src + ')'; show(k); sp.classList.add('ready'); };
+    if (cache[file]) setTimeout(() => go(cache[file]), 200); else { const im = new Image(); im.onload = () => { cache[file] = im.src; if (MODELS[mi][0] === file) go(im.src); }; im.src = TD + file + '.webp'; } }
+  MODELS.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t(m[2])); b.onclick = e => { e.preventDefault(); useModel(i); }; dots.appendChild(b); });
+  let k = 0, acc = 0, drag = null, moved = false, lastT = 0, vis = true, idle = 0;
+  const show = i => { k = ((Math.round(i) % N) + N) % N; const c = k % C, r = (k / C) | 0; sp.style.backgroundPosition = (c * 100 / (C - 1)) + '% ' + (r * 100 / (C - 1)) + '%'; };
+  useModel(mi);
+  el.addEventListener('pointerdown', e => { if (e.target.closest('#spinDots')) return; drag = { x: e.clientX, k }; moved = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+  el.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) moved = true; show(drag.k - dx / 9); idle = performance.now(); });
+  const up = () => { drag = null; idle = performance.now(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('click', e => { if (e.target.closest('#spinDots')){ e.preventDefault(); return; } if (moved){ e.preventDefault(); moved = false; } });
+  el.addEventListener('dragstart', e => e.preventDefault());
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(el);
+  const tick = tt => { requestAnimationFrame(tick); if (RM || drag || !vis || document.hidden || document.getElementById('home').hidden) { lastT = tt; return; }
+    if (performance.now() - idle < 1800){ lastT = tt; return; }
+    acc += (tt - (lastT || tt)) / 1000 * 9; lastT = tt; if (acc >= 1){ show(k + Math.floor(acc)); acc %= 1; } };
+  requestAnimationFrame(tick);
+}
+
+renderFeat(); reveal(); counts();
+})();
+
 })();
 </script>
 
