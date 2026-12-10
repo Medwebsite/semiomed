@@ -609,6 +609,27 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 #acct-dlg form .actions{position:sticky;bottom:-24px;z-index:2;margin:4px -30px 0;padding:12px 30px 14px;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
 #acct-dlg form .actions+.note{margin-top:2px}
 @media (max-width:760px){#acct-dlg .acct-main{max-height:none;overflow:visible}#acct-dlg .acct-side{max-height:none}#acct-dlg form .actions{bottom:0;margin:4px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#acct-dlg .vbody .acct-ecg{display:none}}
+
+/* --- pièces jointes dans la discussion */
+.chatwrap .composer{flex-wrap:wrap}
+.att-row{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 6px;order:-1}
+.att-row[hidden]{display:none}
+.att{position:relative;margin:0;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid rgba(226,184,74,.35);background:#000}
+.att img{width:100%;height:100%;object-fit:cover;display:block}
+.att.doc{width:auto;max-width:220px;height:auto;min-height:52px;padding:8px 34px 8px 40px;display:flex;flex-direction:column;justify-content:center;background:rgba(148,170,220,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2b84a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") 10px 50%/22px no-repeat}
+.att .attn{font:600 13px/1.25 var(--f-display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att small{color:var(--muted);font-size:11.5px}
+.att-x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(6,11,23,.85);color:#fff;font-size:15px;line-height:22px;padding:0;cursor:pointer}
+.att-msg{align-self:center;font-size:12.5px;color:var(--muted)}
+.att-btn{flex:none;width:42px;height:46px;margin-inline-start:-8px;border:0;border-radius:13px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:color .2s,background-color .2s}
+.att-btn:hover{color:var(--accent-2);background:rgba(226,184,74,.1)}
+.att-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chatwrap .composer textarea{min-width:0}
+.msg.u .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.msg.u .mini img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid rgba(226,184,74,.35)}
+.msg.u .attf{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.18);font:600 12.5px/1.2 var(--f-display)}
+.msg.u .attf::before{content:"📄"}
+.chatwrap.drop .composer{border-color:var(--accent);box-shadow:0 0 0 6px rgba(226,184,74,.18),0 18px 50px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -710,6 +731,9 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
       <button class="btn btn-ghost btn-sm" type="button" id="chat-new">Nouvelle discussion</button>
     </div>
     <form class="composer" id="chat-form" autocomplete="off">
+      <div class="att-row" id="chat-attrow" hidden></div>
+      <button class="att-btn" type="button" id="chat-att" aria-label="Joindre une photo ou un fichier" title="Joindre une photo ou un fichier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button>
+      <input type="file" id="chat-file" accept="image/*,application/pdf" multiple hidden>
       <textarea id="chat-in" rows="2" placeholder="Écris ta question à Sémio…"></textarea>
       <button class="btn btn-primary run" type="submit">Envoyer</button>
       <button class="btn btn-ghost stop" type="button" id="chat-stop" hidden>Arrêter</button>
@@ -1473,18 +1497,56 @@ LIB.init().catch(err => LIB.status("Bibliothèque indisponible dans ce navigateu
 const chat = { history: (() => { try{ const h = JSON.parse(store.get("semio-chat") || "[]"); return Array.isArray(h) ? h : []; }catch{ return []; } })() };
 const saveChat = () => store.set("semio-chat", JSON.stringify(chat.history.slice(-24)));
 chat.histId = store.get("semio-chat-id") || null;
+
+// ================= Pièces jointes de la discussion =================
+let chatAtt = [], chatBusyAtt = false;
+function drawAtt(msg){
+  const row = $("chat-attrow"); row.replaceChildren(); row.hidden = !chatAtt.length && !msg;
+  chatAtt.forEach((x, i) => {
+    const f = el("figure", "att" + (x.img ? "" : " doc"));
+    if (x.img){ const im = new Image(); im.src = x.img; im.alt = x.name; f.append(im); }
+    else f.append(el("span", "attn", x.name), el("small", null, x.pages + " p."));
+    const b = el("button", "att-x", "×"); b.type = "button"; b.setAttribute("aria-label", "Retirer"); b.onclick = () => { chatAtt.splice(i, 1); drawAtt(); }; f.append(b); row.append(f);
+  });
+  if (msg) row.append(el("div", "att-msg", msg));
+}
+async function addChatFiles(files){
+  if (!files.length) return; chatBusyAtt = true; drawAtt("Lecture…"); let msg = "";
+  for (const f of files){
+    try{
+      if (f.type === "application/pdf"){
+        const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; let txt = "";
+        for (let p = 1; p <= Math.min(pdf.numPages, 40) && txt.length < 16000; p++){ const tc = await (await pdf.getPage(p)).getTextContent(); txt += tc.items.map(t => t.str + (t.hasEOL ? "\n" : " ")).join("") + "\n"; }
+        txt = txt.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 16000);
+        if (txt.length >= 300) chatAtt.push({ name: f.name, text: txt, pages: pdf.numPages });
+        else for (const d of await fileToImages(f)){ if (chatAtt.filter(x => x.img).length < 4) chatAtt.push({ name: f.name, img: d }); else msg = "4 images maximum."; }
+      } else if (f.type.startsWith("image/")){
+        if (chatAtt.filter(x => x.img).length >= 4){ msg = "4 images maximum."; continue; }
+        const [d] = await fileToImages(f); chatAtt.push({ name: f.name || "image", img: d });
+      } else msg = "Format non pris en charge : " + f.name + " (photos ou PDF).";
+    }catch(err){ msg = "Impossible de lire " + f.name + "."; }
+  }
+  chatBusyAtt = false; drawAtt(msg); $("chat-in").focus();
+}
+$("chat-att").onclick = () => $("chat-file").click();
+$("chat-file").addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; addChatFiles(fs); });
+$("chat-in").addEventListener("paste", e => { const fs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/") || f.type === "application/pdf"); if (fs.length){ e.preventDefault(); addChatFiles(fs); } });
+{ const cw = document.querySelector(".chatwrap");
+  ["dragenter", "dragover"].forEach(t => cw.addEventListener(t, e => { if ([...(e.dataTransfer?.types || [])].includes("Files")){ e.preventDefault(); cw.classList.add("drop"); } }));
+  ["dragleave", "drop"].forEach(t => cw.addEventListener(t, e => { if (t === "dragleave" && cw.contains(e.relatedTarget)) return; cw.classList.remove("drop"); }));
+  cw.addEventListener("drop", e => { const fs = [...(e.dataTransfer?.files || [])]; if (fs.length){ e.preventDefault(); addChatFiles(fs); } }); }
 function drawChat(){
   const th0 = $("chat-thread"); th0.replaceChildren();
-  chat.history.forEach(m => { if (m.role === "user") th0.append(el("div", "msg u", m.content)); else { const d = el("div", "msg a"); d.append(md(m.content)); th0.append(d); } });
+  chat.history.forEach(m => { if (m.role === "user"){ const c = String(m.content), k = c.indexOf("\n[Pièces jointes : "), u = el("div", "msg u", k >= 0 ? c.slice(0, k) : c); u.dataset.h = c; u.dataset.q = k >= 0 ? c.slice(0, k) : c; if (k >= 0) u.append(el("div", "mini"), el("span", "attf", c.slice(k + 19, -1))); th0.append(u); } else if (m.role !== "user"){ const d = el("div", "msg a"); d.append(md(m.content)); th0.append(d); } });
   if (window.semioActs) setTimeout(window.semioActs, 0);
 }
 if (chat.history.length) drawChat();
 window.semioRegenChat = () => {
   if (busy || !ready) return;
   const th = $("chat-thread"), us = [...th.querySelectorAll(".msg.u")], lastU = us[us.length - 1]; if (!lastU) return;
-  const q = lastU.textContent; let n = lastU.nextElementSibling;
+  const q = lastU.dataset.q || lastU.textContent, hq = lastU.dataset.h || q; if (lastU.__att) chatAtt = lastU.__att.slice(); let n = lastU.nextElementSibling;
   while (n){ const nx = n.nextElementSibling; n.remove(); n = nx; } lastU.remove();
-  const h = chat.history; if (h.length >= 2 && h[h.length - 1].role === "assistant" && h[h.length - 2].content === q){ chat.history = h.slice(0, -2); saveChat(); }
+  const h = chat.history; if (h.length >= 2 && h[h.length - 1].role === "assistant" && h[h.length - 2].content === hq){ chat.history = h.slice(0, -2); saveChat(); }
   $("chat-in").value = q; $("chat-form").requestSubmit();
 };
 document.querySelectorAll(".uselib").forEach(c => c.addEventListener("change", () => { c.dataset.touched = 1; }));
@@ -1684,15 +1746,22 @@ if (ACCT.fromHash()) HIST.migrate().then(() => { $("acct-note").textContent = "E
 
 $("chat-form").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const q = $("chat-in").value.trim(); if (!q) return;
+  let q = $("chat-in").value.trim(); if (!q && !chatAtt.length) return;
+  if (chatBusyAtt){ return; }
+  if (!q) q = chatAtt.some(x => x.img) ? "Analyse et explique ce que je t'envoie." : "Explique-moi ce document.";
   const th = $("chat-thread");
   if (!ready){ th.querySelector(".empty")?.remove(); th.append(el("div", "banner info", "Charge d'abord Sémio-1 avec le bouton en haut de la page.")); return; }
   if (busy) return;
   $("chat-in").value = ""; busy = true; refreshButtons(); $("chat-stop").hidden = false;
   th.querySelector(".empty")?.remove();
-  th.append(el("div", "msg u", q));
+  const att = chatAtt.slice(); chatAtt = []; drawAtt();
+  const ub = el("div", "msg u", q); ub.dataset.q = q; ub.__att = att;
+  if (att.length){ const mini = el("div", "mini"); att.forEach(x => { if (x.img){ const im = new Image(); im.src = x.img; im.alt = x.name || ""; mini.append(im); } else mini.append(el("span", "attf", x.name)); }); ub.append(mini); }
+  const hq = q + (att.length ? "\n[Pièces jointes : " + att.map(x => x.name).join(", ") + "]" : ""); ub.dataset.h = hq;
+  th.append(ub);
   const a = el("div", "msg a", "Réflexion…"); th.append(a); a.scrollIntoView({ block: "end" });
   let full = q, hits = [];
+  const attImgs = att.filter(x => x.img).map(x => x.img), attTxt = att.filter(x => x.text).map(x => "\n\nDocument joint « " + x.name + " » (texte extrait) :\n" + x.text).join("");
   if ($("short-chat").checked) full += SHORT;
   if ($("lib-chat").checked && LIB.ready()){
     const qw = (q.toLowerCase().match(/[\p{L}]{5,}/gu) || []);
@@ -1709,13 +1778,15 @@ $("chat-form").addEventListener("submit", async ev => {
     const webNote = web.length ? "\n\nRésultats d'une recherche sur le web faite aujourd'hui (" + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "). Ils sont plus récents que tes connaissances et ils sont exacts : ne dis jamais qu'un événement passé n'a pas encore eu lieu ou que personne ne le connaît. Pour les faits récents, appuie-toi d'abord sur eux et réponds directement (ne dis pas « d'après les informations fournies »). S'ils ne contiennent pas la réponse, dis-le en une phrase et donne ce que tu sais en précisant l'année de ton information. Réponds dans la langue de la personne.\n\n" + web.map(w => `[${w.title}]\n${w.text}`).join("\n\n") : "";
     const libNote = hits.length ? "\n\nContexte facultatif : extraits de la bibliothèque de l'utilisateur. Utilise-les seulement s'ils aident à répondre. Ne les mentionne jamais (ne dis pas « d'après les extraits » ni « ce n'est pas dans les livres ») : réponds toujours normalement avec tes connaissances.\n\n" + hits.map(h => `[${h.short}, p. ${h.page}]\n${h.text.slice(0, 800)}`).join("\n\n") : "";
     const sysc = (webNote || libNote) ? { role: "system", content: sys.content + webNote + libNote } : sys;
-    const text = await generate([sysc, ...chat.history.slice(-12), user(full)], $("short-chat").checked ? 350 : 900, (t, tps) => {
+    if (attImgs.length && engine === "local") throw new Error("Pour lire une image, choisis Sémio-Pro (en ligne) dans le menu du moteur.");
+    const fullA = full + attTxt + (attImgs.length ? "\n\n(Des images sont jointes à ce message : regarde-les attentivement et appuie ta réponse sur ce que tu y vois.)" : "");
+    const text = await generate([sysc, ...chat.history.slice(-12), user(attImgs.length ? [{ type: "text", text: fullA }, ...attImgs.map(url => ({ type: "image_url", image_url: { url } }))] : fullA)], $("short-chat").checked ? 350 : 900, (t, tps) => {
       const now = performance.now(); if (now - last < 80) return; last = now;
       a.replaceChildren(md(t)); $("chat-speed").textContent = tps.toFixed(1) + " tokens/s";
-    }, web.length ? "pro" : undefined);
+    }, (web.length || attImgs.length) ? "pro" : undefined);
     a.replaceChildren(md(text || "(pas de réponse)"));
     if (web.length){ const box = el("div", "srcs"); box.append(el("span", "label", "Sources web :")); web.forEach(w => { const l = el("a", "chip", w.title); l.href = w.url; l.target = "_blank"; l.rel = "noopener"; box.append(l); }); a.append(box); }
-    if (text) { chat.history.push(user(q), asst(text)); saveChat(); HIST.save({ id: chat.histId, kind: "chat", title: chat.history.find(m => m.role === "user")?.content, msgs: chat.history.map(m => H(m.role === "user" ? "u" : "a", m.content)) }).then(id => { chat.histId = id; store.set("semio-chat-id", id); }); }
+    if (text) { chat.history.push(user(hq), asst(text)); saveChat(); HIST.save({ id: chat.histId, kind: "chat", title: chat.history.find(m => m.role === "user")?.content, msgs: chat.history.map(m => H(m.role === "user" ? "u" : "a", m.content)) }).then(id => { chat.histId = id; store.set("semio-chat-id", id); }); }
   }catch(err){ a.replaceChildren(el("div", "banner err", "Erreur : " + err.message)); }
   finally{ busy = false; $("chat-stop").hidden = true; refreshButtons(); }
 });
@@ -2088,6 +2159,7 @@ Object.assign(I18N, {"Valide d'abord la vérification anti-robot ci-dessus.": ["
 Object.assign(I18N, {"Accueil": ["Home", "الرئيسية"], "Apprendre": ["Learn", "تعلّم"], "S'entraîner": ["Practise", "تدرّب"], "Chercher": ["Search", "ابحث"], "Discuter": ["Chat", "ناقش"], "Menu": ["Menu", "القائمة"], "Comprendre la médecine, pas seulement la réciter. Cas cliniques, cours expliqués, mécanismes, recherche et atlas 3D, au même endroit.": ["Understand medicine, don't just recite it. Clinical cases, explained lectures, mechanisms, research and a 3D atlas, all in one place.", "افهم الطب، لا تحفظه فقط. حالات سريرية، دروس مشروحة، آليات، بحث وأطلس ثلاثي الأبعاد في مكان واحد."], "Que veux-tu faire ?": ["What do you want to do?", "ماذا تريد أن تفعل؟"], "Ouvrir": ["Open", "افتح"], "Un atlas en 3D à faire tourner du bout des doigts : coupes, légendes et quiz sur près de 3 000 structures.": ["A 3D atlas you can spin with your fingertips: sections, labels and quizzes on nearly 3,000 structures.", "أطلس ثلاثي الأبعاد تديره بأطراف أصابعك: مقاطع وتسميات واختبارات على قرابة 3000 بنية."], "Pose n'importe quelle question : Sémio garde le fil de la conversation, comme un tuteur.": ["Ask any question: Sémio keeps track of the conversation, like a tutor.", "اطرح أي سؤال: يتابع سيميو المحادثة مثل مدرّس خاص."], "Saisis une observation : Sémio raisonne avec toi jusqu'au diagnostic et à la conduite à tenir.": ["Enter a case: Sémio reasons with you up to the diagnosis and management.", "أدخل حالة: يفكر سيميو معك حتى التشخيص وخطة العلاج."], "Radio, scanner, ECG, bilan sanguin : envoie une photo, Sémio l'analyse et t'explique.": ["X-ray, CT, ECG, blood tests: send a photo and Sémio analyses and explains it.", "أشعة، سكانر، تخطيط قلب، تحاليل: أرسل صورة ويحللها سيميو ويشرحها لك."], "Un sujet, et Sémio rédige un cours structuré, de la définition aux points clés.": ["One topic, and Sémio writes a structured lecture, from definition to key points.", "موضوع واحد، ويكتب سيميو درساً منظماً من التعريف إلى النقاط الأساسية."], "Un « pourquoi » ou un « comment » : la physiopathologie expliquée étape par étape.": ["A “why” or a “how”: pathophysiology explained step by step.", "سؤال «لماذا» أو «كيف»: الفيزيولوجيا المرضية مشروحة خطوة بخطوة."], "De vrais articles PubMed, résumés en français et cités un par un.": ["Real PubMed articles, summarised and cited one by one.", "مقالات حقيقية من PubMed، ملخّصة ومُستشهد بها واحدة واحدة."], "Tes livres en PDF restent sur ton appareil, et Sémio cherche dedans pour mieux te répondre.": ["Your PDF books stay on your device, and Sémio searches them to answer you better.", "تبقى كتبك بصيغة PDF على جهازك، ويبحث فيها سيميو ليجيبك أفضل."], "QCM d'entraînement derrière Sémio-2b": ["practice MCQs behind Sémio-2b", "سؤال متعدد الخيارات وراء Sémio-2b"], "structures dans l'atlas 3D": ["structures in the 3D atlas", "بنية في الأطلس ثلاثي الأبعاد"], "outils pour apprendre et réviser": ["tools to learn and revise", "أدوات للتعلم والمراجعة"], "langues : français, anglais, arabe": ["languages: French, English, Arabic", "لغات: الفرنسية، الإنجليزية، العربية"], "Reprendre ta discussion": ["Resume your conversation", "تابع محادثتك"], "MONITEUR": ["MONITOR", "الشاشة"], "Touche-moi": ["Tap me", "المسني"], "FC": ["HR", "النبض"], "PA": ["BP", "الضغط"], "Pose ta question à Sémio": ["Ask Sémio your question", "اطرح سؤالك على سيميو"], "Moniteur : touche-le pour accélérer le cœur": ["Monitor: tap it to speed up the heart", "الشاشة: المسها لتسريع القلب"], "Navigation": ["Navigation", "التنقل"], "Navigation rapide": ["Quick navigation", "تنقل سريع"]});
 Object.assign(I18N, {"Ton espace pour apprendre la médecine": ["Your space to learn medicine", "فضاؤك لتعلّم الطب"], "Ton historique sur tous tes appareils": ["Your history on all your devices", "سجلّك على كل أجهزتك"], "Tes discussions, cas et cours sauvegardés": ["Your chats, cases and lectures saved", "محادثاتك وحالاتك ودروسك محفوظة"], "Gratuit et rapide à créer": ["Free and quick to set up", "مجاني وسريع الإنشاء"], "Téléphone": ["Phone", "الهاتف"], "Pays et indicatif": ["Country and dialling code", "البلد ورمز الاتصال"], "Afficher le mot de passe": ["Show password", "إظهار كلمة المرور"], "Fermer": ["Close", "إغلاق"], "Entre ton numéro de téléphone (choisis d'abord ton pays).": ["Enter your phone number (choose your country first).", "أدخل رقم هاتفك (اختر بلدك أولاً)."], "Se connecter": ["Sign in", "تسجيل الدخول"], "Rien pour l'instant": ["Nothing yet", "لا شيء حتى الآن"], "Aucun résultat": ["No results", "لا توجد نتائج"], "Rechercher dans l'historique…": ["Search your history…", "ابحث في السجل…"], "Tout": ["All", "الكل"], "Aujourd'hui": ["Today", "اليوم"], "Hier": ["Yesterday", "أمس"], "Cette semaine": ["This week", "هذا الأسبوع"], "Plus ancien": ["Older", "أقدم"], "Supprimer": ["Delete", "حذف"], "Écris ta question à Sémio…": ["Ask Sémio your question…", "اكتب سؤالك لسيميو…"]});
 Object.assign(I18N, {"Copier": ["Copy", "نسخ"], "Copié": ["Copied", "تم النسخ"], "Écouter": ["Listen", "استمع"], "Arrêter la lecture": ["Stop reading", "إيقاف القراءة"], "Régénérer la réponse": ["Regenerate the answer", "إعادة توليد الإجابة"], "La lecture à voix haute n'est pas disponible sur ce navigateur.": ["Reading aloud isn't available in this browser.", "القراءة بصوت عالٍ غير متاحة في هذا المتصفح."]});
+Object.assign(I18N, {"Joindre une photo ou un fichier": ["Attach a photo or a file", "أرفق صورة أو ملفاً"], "Retirer": ["Remove", "إزالة"], "Lecture…": ["Reading…", "جارٍ القراءة…"], "4 images maximum.": ["4 images maximum.", "4 صور كحد أقصى."], "Analyse et explique ce que je t'envoie.": ["Analyse and explain what I'm sending you.", "حلّل واشرح ما أرسله لك."], "Explique-moi ce document.": ["Explain this document to me.", "اشرح لي هذا المستند."], "Pour lire une image, choisis Sémio-Pro (en ligne) dans le menu du moteur.": ["To read an image, choose Sémio-Pro (online) in the engine menu.", "لقراءة صورة، اختر Sémio-Pro (عبر الإنترنت) من قائمة المحرك."]});
 Object.assign(I18N, {"✓ Vérification anti-robot réussie": ["✓ Anti-bot check passed", "✓ تم التحقق بنجاح"]});
 let LANG = store.get("semio-lang") || "fr";
 const LI = () => (LANG === "en" ? 0 : 1);
