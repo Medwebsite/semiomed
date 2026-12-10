@@ -543,7 +543,7 @@ function inPreset(p,m){const u=m.userData;if(p.sys.indexOf(u.s)<0)return false;i
 function rescope(){scope.clear();if(cur)for(const m of meshes)if(inPreset(cur,m))scope.add(m)}
 const FIG='<svg viewBox="0 0 40 56" width="30" height="42" aria-hidden="true"><circle class="fh" cx="20" cy="7" r="5.5"/><rect class="ft" x="13" y="14" width="14" height="20" rx="3"/><rect class="fa" x="6.5" y="14" width="5" height="22" rx="2.5"/><rect class="fa" x="28.5" y="14" width="5" height="22" rx="2.5"/><rect class="fl" x="13" y="35" width="6.3" height="20" rx="3"/><rect class="fl" x="20.7" y="35" width="6.3" height="20" rx="3"/></svg>';
 function renderHome(){const nav=$('#regions');nav.innerHTML='';Object.keys(RG).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='reg r-'+r+(r===region?' on':'');b.innerHTML='<span>'+t('r_'+r)+'</span><img src="'+TD+'reg-'+r+'.webp" alt="" loading="lazy">';
-  b.onclick=()=>{region=r;renderHome();$('#home').scrollTop=0};nav.appendChild(b)});
+  b.onclick=()=>{region=r;renderHome();{const h=$('#home'),c=h.querySelector('.hbody'),hd=h.querySelector('header.top');if(c){const off=(hd&&getComputedStyle(hd).position==='sticky')?hd.offsetHeight:0,t=h.scrollTop+c.getBoundingClientRect().top-h.getBoundingClientRect().top-off-8;if(h.scrollTop>t)h.scrollTop=t}}};nav.appendChild(b)});
  const cat=$('#cat');cat.innerHTML='';GORD.forEach(g=>{const list=PR.filter(p=>p.r===region&&p.g===g);if(!list.length)return;
   const sec=document.createElement('section');sec.innerHTML='<h2>'+t('g_'+g)+'</h2>';const grid=document.createElement('div');grid.className='cards';
   list.forEach(p=>{const a=document.createElement('a');a.className='card';a.href='#'+p.id;const fr=ST.lang==='fr';
