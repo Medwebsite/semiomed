@@ -621,7 +621,7 @@ cv.addEventListener('pointermove',e=>{if(cv.__d&&!dragged&&Math.hypot(e.clientX-
 addEventListener('pointerup',()=>{if(cv.__d&&!dragged&&cv.__c&&!anim){const c=cv.__c;setTimeout(()=>{if(dragged||anim)return;ctl.enableDamping=false;ctl.update();cam.position.copy(c[0]);ctl.target.copy(c[1]);ctl.update();ctl.enableDamping=true;dirty=true},0)}cv.__d=null},true);
 ctl.addEventListener('start',()=>{ctlDown=true;lastAct=performance.now()});
 let lastChg=0;cv.addEventListener('wheel',()=>{dragged=true},{capture:true,passive:true});
-ctl.addEventListener('change',()=>{lastChg=performance.now();if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;pxOn();if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
+ctl.addEventListener('change',()=>{lastChg=performance.now();if(moving&&ctlDown&&!pxActive)pxOn();if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;pxOn();if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
 ctl.addEventListener('end',()=>{ctlDown=false;lastAct=performance.now();if(!moving)return;clearTimeout(prT);const settle=()=>{if(ctlDown)return;if(performance.now()-lastChg<220){prT=setTimeout(settle,120);return}moving=false;pxOff();if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true};prT=setTimeout(settle,250)});
 // ---------- chargement
 const PIX=new Map(A.parts.map((p,i)=>[p,i]));const byFile={};A.parts.forEach(p=>{(byFile[p[10]]=byFile[p[10]]||[]).push(p)});
