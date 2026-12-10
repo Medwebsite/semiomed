@@ -5,7 +5,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hbg:#070c16;--hcard:#0f1726;--hline:rgba(148,170,220,.14);--hfg:#edf1fa;--hmut:#93a0bd;--hgold:#e2b84a;--haqua:#45e6c2;--hshadow:0 18px 40px rgba(0,0,0,.35)}}
 :root[data-theme="dark"]{--hbg:#070c16;--hcard:#0f1726;--hline:rgba(148,170,220,.14);--hfg:#edf1fa;--hmut:#93a0bd;--hgold:#e2b84a;--haqua:#45e6c2;--hshadow:0 18px 40px rgba(0,0,0,.35)}
 #home{background:radial-gradient(900px 520px at 100% -10%,rgba(69,230,194,.10),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(56,92,190,.12),transparent 60%),var(--hbg);color:var(--hfg);gap:26px;padding-block:0 30px}
-#home>*{width:100%;max-width:1240px;margin-inline:auto}
+#home>*{width:100%;max-width:1240px;margin-inline:auto;flex-shrink:0}
 
 /* --- barre du haut */
 #home header.top{position:sticky;top:0;z-index:20;max-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));width:auto;padding:12px max(16px,env(safe-area-inset-left,0px));
@@ -53,6 +53,9 @@
 .ah-floor{position:absolute;left:22%;right:22%;bottom:9%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(69,230,194,.42),transparent);filter:blur(2px)}
 .ah-sprite{position:absolute;inset:4%;background-repeat:no-repeat;background-size:600% 600%;filter:drop-shadow(0 24px 34px rgba(0,0,0,.55));opacity:0;transition:opacity .8s}
 .ah-sprite.ready{opacity:1}
+.ah-dots{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.ah-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid rgba(69,230,194,.55);background:transparent;cursor:pointer;transition:background-color .2s,transform .2s}
+.ah-dots button[aria-pressed="true"]{background:#45e6c2;box-shadow:0 0 10px #45e6c2;transform:scale(1.25)}
 .ah-hint{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:600 12px/1 var(--text);color:#bfeee4;background:rgba(4,10,20,.6);border:1px solid rgba(69,230,194,.3);border-radius:999px;padding:7px 12px;backdrop-filter:blur(6px)}
 .ah-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -290,11 +293,11 @@ p{margin:0;line-height:1.5}
       <span class="ah-k" data-t="hk"></span>
       <h1><span data-t="hh1"></span> <em data-t="hh2"></em><span data-t="hh3"></span></h1>
       <p data-t="hp"></p>
-      <div class="ah-cta"><a class="ah-btn" href="#corps-tout" data-t="hgo"></a><a class="ah-btn2" href="#tronc-coeur" data-t="hheart"></a></div>
+      <div class="ah-cta"><a class="ah-btn" href="#corps-tout" data-t="hgo"></a><a class="ah-btn2" id="openModel" href="#tronc-coeur" data-t="oHeart"></a></div>
       <div class="ah-stats"><div><b data-count="2950">2 950</b><span data-t="hs1"></span></div><div><b id="nPl" data-count="150">150</b><span data-t="hs2"></span></div><div><b data-count="5">5</b><span data-t="hs3"></span></div></div>
     </div>
     <a class="ah-spin" id="spin" href="#tronc-coeur" draggable="false"><span class="ah-orbit"></span><span class="ah-floor"></span><span class="ah-sprite" id="sprite"></span>
-      <span class="ah-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><span data-t="hdrag"></span></span></a>
+      <span class="ah-dots" id="spinDots"></span><span class="ah-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><span data-t="hdrag"></span></span></a>
   </section>
   <section class="ah-sec rv"><h2 data-t="hfeat"></h2><div class="feat" id="feat"></div></section>
   <h2 class="ah-all rv" data-t="hall" style="margin-block:0 -12px;font:700 clamp(19px,1.8vw,23px)/1.2 var(--display);letter-spacing:-.01em"></h2>
@@ -911,7 +914,7 @@ const HELP={fr:{views:['Vues','Choisir un angle : face, dos, profil, dessus, des
  en:{views:['Views','Pick an angle: front, back, side, top, bottom.'],ghost:['X-ray','Makes everything except the selection transparent, to see it in context.'],center:['Center','Centers the camera on the selection (or the whole model).'],isolate:['Isolate','Shows only the selected structure(s). Tap again to show all.'],multi:['Multi','Lets you select several structures in a row.'],hide:['Hide','Hides the selected structure to see what lies beneath.'],undo:['Undo','Undoes the last action (hide, isolate…).'],cut:['Section','Cuts the model with a sliding plane (sagittal, coronal or transverse), like an anatomical section.'],labels:['Labels','Shows structure names with leader lines, like an atlas. Tap a name to open its card.'],resetAll:['Reset','Returns to the plate\'s starting view.']}};
 let hintT=0;function hint(k,need){const H=HELP[ST.lang==='en'?'en':'fr'][k];if(!H)return;const el=document.getElementById('hint');el.innerHTML='';const b=document.createElement('b');b.textContent=H[0];el.appendChild(b);el.appendChild(document.createTextNode(H[1]+(need?(ST.lang==='en'?' Tap a structure first.':' Touchez d\'abord une structure.'):'')));el.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>{el.hidden=true},need?3200:2400)}
 document.getElementById('tools').addEventListener('click',e=>{let b=e.target.closest('button');if(!b){b=[...e.currentTarget.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})}if(!b)return;const k=b.querySelector('span').dataset.t;if(b.disabled)hint(k,true);else{try{const n=+(localStorage.getItem('hint_'+k)||0);if(n<2||b.disabled){localStorage.setItem('hint_'+k,n+1);hint(k,false)}}catch(_){hint(k,false)}}});
-Object.assign(TX.fr,{"hk": "Atlas d'anatomie 3D", "hh1": "Le corps humain,", "hh2": "en 3D", "hh3": ", sous tes doigts.", "hp": "Fais-le tourner, coupe-le, isole et légende près de 3 000 structures. Chaque planche s'ouvre en un clic, avec sa fiche et son quiz.", "hgo": "Explorer le corps entier", "hheart": "Ouvrir le cœur", "hs1": "structures", "hs2": "planches", "hs3": "régions du corps", "hdrag": "Fais-le tourner", "hfeat": "À la une", "hall": "Toutes les planches", "tagCut": "Coupe", "tagCirc": "Circulation", "tagEar": "Oreille", "tagLung": "Respiration", "tagCont": "Reprendre"});Object.assign(TX.en,{"hk": "3D anatomy atlas", "hh1": "The human body,", "hh2": "in 3D", "hh3": ", at your fingertips.", "hp": "Spin it, slice it, isolate and label nearly 3,000 structures. Every plate opens in one click, with its notes and its quiz.", "hgo": "Explore the whole body", "hheart": "Open the heart", "hs1": "structures", "hs2": "plates", "hs3": "body regions", "hdrag": "Drag to spin", "hfeat": "Featured", "hall": "All plates", "tagCut": "Section", "tagCirc": "Circulation", "tagEar": "Ear", "tagLung": "Breathing", "tagCont": "Continue"});
+Object.assign(TX.fr,{"hk": "Atlas d'anatomie 3D", "hh1": "Le corps humain,", "hh2": "en 3D", "hh3": ", sous tes doigts.", "hp": "Fais-le tourner, coupe-le, isole et légende près de 3 000 structures. Chaque planche s'ouvre en un clic, avec sa fiche et son quiz.", "hgo": "Explorer le corps entier", "hheart": "Ouvrir le cœur", "hs1": "structures", "hs2": "planches", "hs3": "régions du corps", "hdrag": "Fais-le tourner", "hfeat": "À la une", "hall": "Toutes les planches", "tagCut": "Coupe", "tagCirc": "Circulation", "tagEar": "Oreille", "tagLung": "Respiration", "tagCont": "Reprendre", "oHeart": "Ouvrir le cœur", "oBrain": "Ouvrir le cerveau", "oLungs": "Ouvrir les poumons", "oSkel": "Ouvrir le squelette"});Object.assign(TX.en,{"hk": "3D anatomy atlas", "hh1": "The human body,", "hh2": "in 3D", "hh3": ", at your fingertips.", "hp": "Spin it, slice it, isolate and label nearly 3,000 structures. Every plate opens in one click, with its notes and its quiz.", "hgo": "Explore the whole body", "hheart": "Open the heart", "hs1": "structures", "hs2": "plates", "hs3": "body regions", "hdrag": "Drag to spin", "hfeat": "Featured", "hall": "All plates", "tagCut": "Section", "tagCirc": "Circulation", "tagEar": "Ear", "tagLung": "Breathing", "tagCont": "Continue", "oHeart": "Open the heart", "oBrain": "Open the brain", "oLungs": "Open the lungs", "oSkel": "Open the skeleton"});
 function applyUI(){root.lang=ST.lang;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});document.querySelectorAll('#tools button').forEach(b=>{const k=b.querySelector('span').dataset.t,H=HELP[ST.lang==='en'?'en':'fr'][k];b.title=b.querySelector('span').textContent+(H?' — '+H[1]:'');let x=b.querySelector('.sh');if(!x){x=document.createElement('i');x.className='sh';x.style.fontStyle='normal';b.appendChild(x)}x.textContent=H?H[0]:b.querySelector('span').textContent});
   $('#q').placeholder=t('search');$('#hq').placeholder=t('hsearch');cv.setAttribute('aria-label',t('cv'));$('#theme').textContent=isDark()?t('light'):t('dark');
   $('#lgFR').classList.toggle('on',ST.lang==='fr');$('#lgEN').classList.toggle('on',ST.lang==='en');
@@ -964,14 +967,24 @@ function counts(){
 
 // --- le cœur qui tourne : 36 vues rendues avec le moteur de l'atlas ; on le fait tourner au doigt, un tap l'ouvre
 { const el = document.getElementById('spin'), sp = document.getElementById('sprite'), N = 36, C = 6;
+  // un modèle différent à chaque visite : cœur, cerveau, poumons, squelette ; les points permettent de changer
+  const MODELS = [['heart-spin','tronc-coeur','oHeart'],['brain-spin','tete-encephale','oBrain'],['lungs-spin','tronc-respiratoire-isole','oLungs'],['skeleton-spin','corps-os','oSkel']];
+  let mi = 0; try{ mi = (+(localStorage.getItem('c3d-spin') || -1) + 1) % MODELS.length; localStorage.setItem('c3d-spin', mi); }catch(_){}
+  const dots = document.getElementById('spinDots'), btn = document.getElementById('openModel');
+  const cache = {};
+  function useModel(i){ mi = i; const [file, id, key] = MODELS[i]; el.href = '#' + id; btn.href = '#' + id; btn.dataset.t = key; btn.textContent = t(key);
+    dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    sp.classList.remove('ready'); const go = src => { sp.style.backgroundImage = 'url(' + src + ')'; show(k); sp.classList.add('ready'); };
+    if (cache[file]) setTimeout(() => go(cache[file]), 200); else { const im = new Image(); im.onload = () => { cache[file] = im.src; if (MODELS[mi][0] === file) go(im.src); }; im.src = TD + file + '.webp'; } }
+  MODELS.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t(m[2])); b.onclick = e => { e.preventDefault(); useModel(i); }; dots.appendChild(b); });
   let k = 0, acc = 0, drag = null, moved = false, lastT = 0, vis = true, idle = 0;
   const show = i => { k = ((Math.round(i) % N) + N) % N; const c = k % C, r = (k / C) | 0; sp.style.backgroundPosition = (c * 100 / (C - 1)) + '% ' + (r * 100 / (C - 1)) + '%'; };
-  const img = new Image(); img.onload = () => { sp.style.backgroundImage = 'url(' + img.src + ')'; show(0); sp.classList.add('ready'); }; img.src = TD + 'heart-spin.webp';
-  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, k }; moved = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+  useModel(mi);
+  el.addEventListener('pointerdown', e => { if (e.target.closest('#spinDots')) return; drag = { x: e.clientX, k }; moved = false; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
   el.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) moved = true; show(drag.k - dx / 9); idle = performance.now(); });
   const up = () => { drag = null; idle = performance.now(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('click', e => { if (moved){ e.preventDefault(); moved = false; } });
+  el.addEventListener('click', e => { if (e.target.closest('#spinDots')){ e.preventDefault(); return; } if (moved){ e.preventDefault(); moved = false; } });
   el.addEventListener('dragstart', e => e.preventDefault());
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(el);
   const tick = tt => { requestAnimationFrame(tick); if (RM || drag || !vis || document.hidden || document.getElementById('home').hidden) { lastT = tt; return; }
