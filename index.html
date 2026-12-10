@@ -1498,6 +1498,31 @@ const chat = { history: (() => { try{ const h = JSON.parse(store.get("semio-chat
 const saveChat = () => store.set("semio-chat", JSON.stringify(chat.history.slice(-24)));
 chat.histId = store.get("semio-chat-id") || null;
 
+
+// ================= Enregistrement des pièces jointes (sur cet appareil) =================
+const ATTDB = (() => { let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("semio-att", 1); r.onupgradeneeded = () => r.result.createObjectStore("a"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction("a", mode), q = fn(t.objectStore("a")); t.oncomplete = () => res(q ? q.result : undefined); t.onerror = () => rej(t.error); }); };
+  return { put: (k, v) => tx("readwrite", st => st.put(v, k)), get: k => tx("readonly", st => st.get(k)), del: k => tx("readwrite", st => st.delete(k)), keys: () => tx("readonly", st => st.getAllKeys()) }; })();
+const ATTMEM = new Map();
+async function attGet(id){ if (ATTMEM.has(id)) return ATTMEM.get(id); try{ const v = await ATTDB.get(id); if (v) ATTMEM.set(id, v); return v || null; }catch{ return null; } }
+function attSave(items){ return items.map(x => { const id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); const v = { name: x.name, img: x.img || null, text: x.text || null, pages: x.pages || 0 }; ATTMEM.set(id, v); ATTDB.put(id, v).catch(() => {}); return id; }); }
+// l'historique envoyé à Sémio : les images des 2 derniers messages qui en ont, et le texte des documents joints
+async function histFor(list, withImg){
+  const idx = list.map((m, i) => m.role === "user" && m.att && m.att.length ? i : -1).filter(i => i >= 0), keep = new Set(idx.slice(-2)), out = [];
+  for (let i = 0; i < list.length; i++){
+    const m = list[i];
+    if (!(m.role === "user" && m.att && m.att.length && keep.has(i))){ out.push({ role: m.role, content: m.content }); continue; }
+    const xs = (await Promise.all(m.att.map(attGet))).filter(Boolean);
+    const t = m.content + xs.filter(x => x.text).map(x => "\n\nDocument joint « " + x.name + " » (texte extrait) :\n" + x.text.slice(0, 8000)).join("");
+    const imgs = withImg ? xs.filter(x => x.img).map(x => x.img) : [];
+    out.push({ role: "user", content: imgs.length ? [{ type: "text", text: t }, ...imgs.map(url => ({ type: "image_url", image_url: { url } }))] : t });
+  }
+  return out;
+}
+// ménage : on supprime les pièces jointes qui ne servent plus à la discussion en cours
+setTimeout(async () => { try{ const used = new Set(chat.history.flatMap(m => m.att || [])); for (const k of await ATTDB.keys()) if (!used.has(k)) ATTDB.del(k); }catch{} }, 4000);
+
 // ================= Pièces jointes de la discussion =================
 let chatAtt = [], chatBusyAtt = false;
 function drawAtt(msg){
@@ -1537,12 +1562,16 @@ $("chat-in").addEventListener("paste", e => { const fs = [...(e.clipboardData?.f
   cw.addEventListener("drop", e => { const fs = [...(e.dataTransfer?.files || [])]; if (fs.length){ e.preventDefault(); addChatFiles(fs); } }); }
 function drawChat(){
   const th0 = $("chat-thread"); th0.replaceChildren();
-  chat.history.forEach(m => { if (m.role === "user"){ const c = String(m.content), k = c.indexOf("\n[Pièces jointes : "), u = el("div", "msg u", k >= 0 ? c.slice(0, k) : c); u.dataset.h = c; u.dataset.q = k >= 0 ? c.slice(0, k) : c; if (k >= 0) u.append(el("div", "mini"), el("span", "attf", c.slice(k + 19, -1))); th0.append(u); } else if (m.role !== "user"){ const d = el("div", "msg a"); d.append(md(m.content)); th0.append(d); } });
+  chat.history.forEach(m => { if (m.role === "user"){ const c = String(m.content), k = c.indexOf("\n[Pièces jointes : "), u = el("div", "msg u", k >= 0 ? c.slice(0, k) : c); u.dataset.h = c; u.dataset.q = k >= 0 ? c.slice(0, k) : c;
+      if (m.att && m.att.length){ const mini = el("div", "mini"); u.append(mini); u.__attIds = m.att; Promise.all(m.att.map(attGet)).then(xs => { const ok = xs.filter(Boolean); u.__att = ok; ok.forEach(x => { if (x.img){ const im = new Image(); im.src = x.img; im.alt = x.name || ""; mini.append(im); } else mini.append(el("span", "attf", x.name)); }); if (!ok.length && k >= 0) mini.append(el("span", "attf", c.slice(k + 19, -1))); }); }
+      else if (k >= 0) u.append(el("div", "mini"), el("span", "attf", c.slice(k + 19, -1)));
+      th0.append(u); } else if (m.role !== "user"){ const d = el("div", "msg a"); d.append(md(m.content)); th0.append(d); } });
   if (window.semioActs) setTimeout(window.semioActs, 0);
 }
 if (chat.history.length) drawChat();
-window.semioRegenChat = () => {
+window.semioRegenChat = async () => {
   if (busy || !ready) return;
+  { const us0 = [...$("chat-thread").querySelectorAll(".msg.u")], l0 = us0[us0.length - 1]; if (l0 && !l0.__att && l0.__attIds) l0.__att = (await Promise.all(l0.__attIds.map(attGet))).filter(Boolean); }
   const th = $("chat-thread"), us = [...th.querySelectorAll(".msg.u")], lastU = us[us.length - 1]; if (!lastU) return;
   const q = lastU.dataset.q || lastU.textContent, hq = lastU.dataset.h || q; if (lastU.__att) chatAtt = lastU.__att.slice(); let n = lastU.nextElementSibling;
   while (n){ const nx = n.nextElementSibling; n.remove(); n = nx; } lastU.remove();
@@ -1551,7 +1580,7 @@ window.semioRegenChat = () => {
 };
 document.querySelectorAll(".uselib").forEach(c => c.addEventListener("change", () => { c.dataset.touched = 1; }));
 $("chat-in").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("chat-form").requestSubmit(); } });
-$("chat-new").onclick = () => { chat.history = []; chat.histId = null; store.set("semio-chat-id", ""); saveChat(); $("chat-thread").replaceChildren(el("div", "empty", "Nouvelle discussion. Pose ta question.")); };
+$("chat-new").onclick = () => { ATTDB.keys().then(ks => ks.forEach(k => ATTDB.del(k))).catch(() => {}); ATTMEM.clear(); chat.history = []; chat.histId = null; store.set("semio-chat-id", ""); saveChat(); $("chat-thread").replaceChildren(el("div", "empty", "Nouvelle discussion. Pose ta question.")); };
 $("chat-stop").onclick = () => ctl?.abort();
 
 // ================= Compte et historique (Supabase) =================
@@ -1780,13 +1809,14 @@ $("chat-form").addEventListener("submit", async ev => {
     const sysc = (webNote || libNote) ? { role: "system", content: sys.content + webNote + libNote } : sys;
     if (attImgs.length && engine === "local") throw new Error("Pour lire une image, choisis Sémio-Pro (en ligne) dans le menu du moteur.");
     const fullA = full + attTxt + (attImgs.length ? "\n\n(Des images sont jointes à ce message : regarde-les attentivement et appuie ta réponse sur ce que tu y vois.)" : "");
-    const text = await generate([sysc, ...chat.history.slice(-12), user(attImgs.length ? [{ type: "text", text: fullA }, ...attImgs.map(url => ({ type: "image_url", image_url: { url } }))] : fullA)], $("short-chat").checked ? 350 : 900, (t, tps) => {
+    const histM = await histFor(chat.history.slice(-12), engine !== "local"), histImg = histM.some(m => Array.isArray(m.content));
+    const text = await generate([sysc, ...histM, user(attImgs.length ? [{ type: "text", text: fullA }, ...attImgs.map(url => ({ type: "image_url", image_url: { url } }))] : fullA)], $("short-chat").checked ? 350 : 900, (t, tps) => {
       const now = performance.now(); if (now - last < 80) return; last = now;
       a.replaceChildren(md(t)); $("chat-speed").textContent = tps.toFixed(1) + " tokens/s";
-    }, (web.length || attImgs.length) ? "pro" : undefined);
+    }, (web.length || attImgs.length || histImg) ? "pro" : undefined);
     a.replaceChildren(md(text || "(pas de réponse)"));
     if (web.length){ const box = el("div", "srcs"); box.append(el("span", "label", "Sources web :")); web.forEach(w => { const l = el("a", "chip", w.title); l.href = w.url; l.target = "_blank"; l.rel = "noopener"; box.append(l); }); a.append(box); }
-    if (text) { chat.history.push(user(hq), asst(text)); saveChat(); HIST.save({ id: chat.histId, kind: "chat", title: chat.history.find(m => m.role === "user")?.content, msgs: chat.history.map(m => H(m.role === "user" ? "u" : "a", m.content)) }).then(id => { chat.histId = id; store.set("semio-chat-id", id); }); }
+    if (text) { const um = user(hq); if (att.length) um.att = attSave(att); chat.history.push(um, asst(text)); saveChat(); HIST.save({ id: chat.histId, kind: "chat", title: chat.history.find(m => m.role === "user")?.content, msgs: chat.history.map(m => H(m.role === "user" ? "u" : "a", m.content)) }).then(id => { chat.histId = id; store.set("semio-chat-id", id); }); }
   }catch(err){ a.replaceChildren(el("div", "banner err", "Erreur : " + err.message)); }
   finally{ busy = false; $("chat-stop").hidden = true; refreshButtons(); }
 });
