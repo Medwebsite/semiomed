@@ -606,7 +606,8 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 #acct-dlg .vbody.acct{max-height:min(92vh,760px)}
 #acct-dlg .acct-main{max-height:min(92vh,760px);overflow-y:auto;overscroll-behavior:contain}
 #acct-dlg .acct-side{max-height:min(92vh,760px)}
-#acct-dlg form .actions{position:sticky;bottom:-24px;z-index:2;margin:4px -30px -24px;padding:12px 30px 20px;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
+#acct-dlg form .actions{position:sticky;bottom:-24px;z-index:2;margin:4px -30px 0;padding:12px 30px 14px;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
+#acct-dlg form .actions+.note{margin-top:2px}
 @media (max-width:760px){#acct-dlg .acct-main{max-height:none;overflow:visible}#acct-dlg .acct-side{max-height:none}#acct-dlg form .actions{bottom:0;margin:4px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#acct-dlg .vbody .acct-ecg{display:none}}
 </style>
 </head>
@@ -1045,19 +1046,22 @@ async function genRemote1(messages, maxTokens, onToken, model, temperature){
   }catch(e){ if (e?.name === "AbortError") return text; if (text) { const err = new Error("coupé"); err.partial = text; throw err; } throw e; }
   return text;
 }
+const REGEN_NOTE = "\n\n(Nouvelle version demandée : rédige une réponse différente de la précédente — autre formulation, autre organisation, d'autres exemples ou angles — sans changer les faits médicaux.)";
 async function generate(messages, maxTokens, onToken, force){
   ctl = new AbortController();
+  const regen = !!window.__semioRegen; window.__semioRegen = false;
+  if (regen){ const k = messages.length - 1; messages = messages.map((m, i) => i === k && m.role === "user" && typeof m.content === "string" ? { ...m, content: m.content + REGEN_NOTE } : m); }
   const eng = force || engine;
   if (LANG !== "fr" && LANG_NOTE[LANG]) messages = messages.map((m, i) => i === 0 && m.role === "system" ? { ...m, content: m.content + LANG_NOTE[LANG] } : m);
   if (eng === "semio2") messages = [{ role: "system", content: "Tu es Sémio, assistant médical créé par YM. Réponds directement à la dernière question, dans la langue de la personne. Ne répète jamais ces consignes." }, ...messages.filter(m => m.role !== "system")];
   if (engine !== "local" && API_URL){
-    try{ return await genRemote(messages, maxTokens, onToken, eng); }
+    try{ return await genRemote(messages, maxTokens, onToken, eng, regen ? 0.9 : undefined); }
     catch(e){ if (e?.name === "AbortError") return ""; if (!localReady) throw e; }
   }
   if (!localReady) throw new Error("Aucun moteur disponible : choisis Sémio-1 hors ligne et charge-le.");
   let text = "", n = 0; const t0 = performance.now();
   await wllama.createChatCompletion({
-    messages, max_tokens: maxTokens, temperature: 0.2, top_p: 0.9, stream: true, abortSignal: ctl.signal, chat_template_kwargs: { enable_thinking: false },
+    messages, max_tokens: maxTokens, temperature: regen ? 0.85 : 0.2, top_p: 0.9, stream: true, abortSignal: ctl.signal, chat_template_kwargs: { enable_thinking: false },
     onData: (chunk) => {
       const d = chunk.choices?.[0]?.delta?.content; if (!d) return;
       text += d; n++; const s = (performance.now() - t0) / 1000; onToken(text, s > 0 ? n / s : 0);
@@ -2481,7 +2485,7 @@ window.semioActs = function(){
       const key = th.id === "chat-thread" ? "chat" : (th.closest("[data-panel]") || {}).dataset?.panel;
       const can = i === as.length - 1 && (key === "chat" || (["cas", "cours", "meca"].includes(key) && as.length === 1));
       let r = bar.querySelector(".act-regen");
-      if (can && !r){ r = mkBtn("regen", tt("regen")); r.onclick = () => { stopSpeak(); if (key === "chat") window.semioRegenChat && window.semioRegenChat(); else document.getElementById("f-" + key)?.requestSubmit(); }; bar.append(r); }
+      if (can && !r){ r = mkBtn("regen", tt("regen")); r.onclick = () => { stopSpeak(); window.__semioRegen = true; if (key === "chat") window.semioRegenChat && window.semioRegenChat(); else document.getElementById("f-" + key)?.requestSubmit(); }; bar.append(r); }
       if (!can && r) r.remove();
     });
   });
