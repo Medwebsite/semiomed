@@ -565,7 +565,7 @@ function baseMat(m){const p=m.userData;if(p.skin)return cur&&cur.opaque?mats.ski
  if(p.shell&&cur&&cur.opaque)return mats.skinO;
  if((p.shell||p.fr==='Dure-mère spinale')&&cur&&cur.xray)return p.xm||(p.xm=new THREE.MeshStandardMaterial({color:/Sein/.test(p.fr)?'#c08a6c':/Dure-mère/.test(p.fr)?'#c9ced6':/Arachnoïde/.test(p.fr)?'#f0ddd2':/vaginale/.test(p.fr)?'#e6d3bd':/Testicule/.test(p.fr)?'#d9b3a0':'#8a4636',roughness:.6,transparent:true,opacity:/Sein/.test(p.fr)?.45:/Dure-mère|Arachnoïde/.test(p.fr)?.22:/vaginale/.test(p.fr)?.18:.3,depthWrite:false,side:THREE.DoubleSide}));
  if(cur&&cur.color&&(cur.color===true?p.s==='skel':cur.color.test(p.fr)))return p.cm||(p.cm=mk('hsl('+(hid(p.id)*47%360)+',62%,'+(p.s==='skel'?52:40)+'%)',.5,'soft'));return p.look||(p.look=look(p))}
-function refresh(hv){const cover=!!(cur&&cur.opaque&&!isolate&&!ghost&&mode==='x'&&sysOn.tegu&&meshes.some(m=>m.userData.skin&&sexOK(m.userData)&&!hidden.has(m)));
+function refresh(hv){if(pxActive)pxOff();if(!hv)pxLater();const cover=!!(cur&&cur.opaque&&!isolate&&!ghost&&mode==='x'&&sysOn.tegu&&meshes.some(m=>m.userData.skin&&sexOK(m.userData)&&!hidden.has(m)));
  for(const m of meshes){const p=m.userData;
   m.visible=!!(scope.has(m)&&sexOK(p)&&((added.has(m)&&!hidden.has(m))||(isolate?isolate.has(m):(sysOn[p.s]&&!hidden.has(m)&&(!cover||(p.s==='tegu'&&(!/^(Lèvres|Sourcils)$/.test(p.fr)||/^SKF\d/.test(p.id)))||/^(Mamelon|Aréole)$/.test(p.fr))&&(cover||!/^SK[EF]\d/.test(p.id))&&(cover||!(cur&&cur.opaque)||p.s!=='tegu'||p.skin)))||S.has(m)||(flash&&flash.m===m)));
   m.material=flash&&flash.m===m?flash.mat:S.has(m)?hlMat(m,'sel'):(m===hov&&m.userData.id!=='WM1')?hlMat(m,'hov'):ghost?mGhost:baseMat(m);
@@ -591,17 +591,38 @@ function loop(){requestAnimationFrame(loop);if($('#app').hidden)return;
 ctl.addEventListener('change',()=>{dirty=true;if(LAB&&!S.size)labStale()});
 // fluidité : résolution réduite et ombres figées pendant qu'on tourne le modèle
 let prT=0,moving=false;
+// ---------- regroupement pendant le mouvement (ordinateur, scènes lourdes)
+let PX=null,pxSig='',pxT=0,pxActive=false;const IDM=new THREE.Matrix4();
+function pxSigNow(){let h=0,n=0;for(const m of meshes){if(!m.visible)continue;n++;h=(Math.imul(h,31)+m.id*7+m.material.id*131+m.geometry.id*17)|0}return n+':'+h}
+function pxDrop(){if(PX)PX.forEach(g=>{scene.remove(g.px);g.px.geometry.dispose()});PX=null;pxSig=''}
+function pxBuild(){if(LITE||pxActive)return;const sig=pxSigNow();if(pxSig===sig)return;pxDrop();pxSig=sig;
+  const vis=meshes.filter(m=>m.visible&&m.material!==mGhost&&!m.material.transparent&&m.geometry.attributes.position);if(vis.length<350)return;
+  const G=new Map();vis.forEach(m=>{const k=m.material;if(!G.has(k))G.set(k,[]);G.get(k).push(m)});
+  const list=[],v=new THREE.Vector3(),nm=new THREE.Matrix3();
+  for(const [mat,ms] of G){if(ms.length<2)continue;let nv=0,ni=0;ms.forEach(m=>{const g=m.userData.g0||m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),O=new Uint8Array(nv),I=new Uint32Array(ni);let vo=0,io=0;
+    ms.forEach(m=>{const g=m.userData.g0||m.geometry,p=g.attributes.position,n=g.attributes.normal,o=g.attributes.occ,ix=g.index,c=p.count;
+      if(m.matrixWorld.equals(IDM)){P.set(p.array.subarray(0,c*3),vo*3);if(n)N.set(n.array.subarray(0,c*3),vo*3)}
+      else{nm.getNormalMatrix(m.matrixWorld);for(let k=0;k<c;k++){v.fromBufferAttribute(p,k).applyMatrix4(m.matrixWorld);P[(vo+k)*3]=v.x;P[(vo+k)*3+1]=v.y;P[(vo+k)*3+2]=v.z;if(n){v.fromBufferAttribute(n,k).applyMatrix3(nm).normalize();N[(vo+k)*3]=v.x;N[(vo+k)*3+1]=v.y;N[(vo+k)*3+2]=v.z}}}
+      if(o)O.set(o.array.subarray(0,c),vo);
+      if(ix){const a=ix.array;for(let k=0;k<ix.count;k++)I[io+k]=a[k]+vo;io+=ix.count}else{for(let k=0;k<c;k++)I[io+k]=vo+k;io+=c}vo+=c});
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.setAttribute('occ',new THREE.BufferAttribute(O,1,true));geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();
+    const px=new THREE.Mesh(geo,mat);px.visible=false;px.matrixAutoUpdate=false;px.castShadow=px.receiveShadow=true;scene.add(px);list.push({px,ms})}
+  PX=list.length?list:null}
+function pxOn(){if(LITE||pxActive)return;if(pxSig!==pxSigNow())pxBuild();if(!PX)return;PX.forEach(g=>{g.ms.forEach(m=>m.visible=false);g.px.visible=true});pxActive=true}
+function pxOff(){if(!pxActive)return;PX.forEach(g=>{g.px.visible=false;g.ms.forEach(m=>m.visible=true)});pxActive=false}
+function pxLater(){if(LITE)return;clearTimeout(pxT);pxT=setTimeout(()=>{if(!moving&&!pxActive&&!$('#app').hidden)pxBuild()},900)}
 function setPR(x){if(Math.abs(R.getPixelRatio()-x)<.01)return;R.setPixelRatio(x);size()}
 // un simple appui (clic, tap) ne doit rien changer à l'image : on ne passe en mode « mouvement » que si la caméra bouge vraiment
 let ctlDown=false,lastAct=0,dragged=false;
 // un doigt bouge toujours un peu pendant un tap : on ne compte comme rotation qu'un vrai déplacement
-cv.addEventListener('pointerdown',e=>{dragged=false;cv.__d=[e.clientX,e.clientY];cv.__c=[cam.position.clone(),ctl.target.clone()]},true);
+cv.addEventListener('pointerdown',e=>{if(hov&&!pxActive){hov=null;refresh(1);tip(null)}dragged=false;cv.__d=[e.clientX,e.clientY];cv.__c=[cam.position.clone(),ctl.target.clone()]},true);
 cv.addEventListener('pointermove',e=>{if(cv.__d&&!dragged&&Math.hypot(e.clientX-cv.__d[0],e.clientY-cv.__d[1])>8)dragged=true},true);
 addEventListener('pointerup',()=>{if(cv.__d&&!dragged&&cv.__c&&!anim){const c=cv.__c;setTimeout(()=>{if(dragged||anim)return;ctl.enableDamping=false;ctl.update();cam.position.copy(c[0]);ctl.target.copy(c[1]);ctl.update();ctl.enableDamping=true;dirty=true},0)}cv.__d=null},true);
 ctl.addEventListener('start',()=>{ctlDown=true;lastAct=performance.now()});
 let lastChg=0;cv.addEventListener('wheel',()=>{dragged=true},{capture:true,passive:true});
-ctl.addEventListener('change',()=>{lastChg=performance.now();if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
-ctl.addEventListener('end',()=>{ctlDown=false;lastAct=performance.now();if(!moving)return;clearTimeout(prT);const settle=()=>{if(ctlDown)return;if(performance.now()-lastChg<220){prT=setTimeout(settle,120);return}moving=false;if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true};prT=setTimeout(settle,250)});
+ctl.addEventListener('change',()=>{lastChg=performance.now();if(moving&&ctlDown&&!pxActive)pxOn();if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;pxOn();if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
+ctl.addEventListener('end',()=>{ctlDown=false;lastAct=performance.now();if(!moving)return;clearTimeout(prT);const settle=()=>{if(ctlDown)return;if(performance.now()-lastChg<220){prT=setTimeout(settle,120);return}moving=false;pxOff();if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true};prT=setTimeout(settle,250)});
 // ---------- chargement
 const PIX=new Map(A.parts.map((p,i)=>[p,i]));const byFile={};A.parts.forEach(p=>{(byFile[p[10]]=byFile[p[10]]||[]).push(p)});
 const FILES=Object.keys(A.files),total=FILES.reduce((a,f)=>a+A.files[f],0);let done=0,ready=false;
@@ -658,7 +679,7 @@ function refineAll(){if(LITE)return;const todo=meshes.filter(m=>{const u=m.userD
    const org=/digest|uro|resp|endo/.test(u.s)||(u.s==='nerv'&&ORGRX.test(u.fr))||(u.s==='cardio'&&HEARTRX.test(u.fr));if(!org)return false;
    const p=g.attributes.position.array,ix=g.index.array;let e=0,c=0;for(let f=0;f<Math.min(ix.length,900);f+=3){const a=ix[f]*3,b=ix[f+1]*3;e+=Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]);c++}e/=c||1;
    if(e<1.6)return false;const nv=g.attributes.position.count;m.userData.rk=1;return nv*4<24000});
-  let i=0;(function step(){const t=performance.now();while(i<todo.length&&performance.now()-t<12){const m=todo[i++];const G=refineGeo(m.geometry,m.userData.rk);if(G){const o=m.geometry;m.geometry=G;o.dispose()}if(m.visible)dirty=true;ANC.delete&&ANC.delete(m)}if(i<todo.length)setTimeout(step,0)})()}
+  let i=0;(function step(){const t=performance.now();while(i<todo.length&&performance.now()-t<12){const m=todo[i++];const G=refineGeo(m.geometry,m.userData.rk);if(G){const o=m.geometry;m.geometry=G;o.dispose();m.userData.g0=o}if(m.visible)dirty=true;ANC.delete&&ANC.delete(m)}if(i<todo.length)setTimeout(step,0);else pxLater()})()}
 let AOU=null,AOO=null;
 function setOcc(m){const i=m.userData.pi;if(i==null||m.userData.rk)return;const g=m.geometry;if(g.attributes.occ||g.attributes.position.count!==A.parts[i][6])return;g.setAttribute('occ',new THREE.BufferAttribute(AOU.subarray(AOO[i],AOO[i+1]),1,true))}
 function loadAO(){get('ao').then(b=>{const u=new Uint8Array(b),off=new Int32Array(A.parts.length+1);A.parts.forEach((p,i)=>off[i+1]=off[i]+p[6]);if(u.length!==off[A.parts.length])return;

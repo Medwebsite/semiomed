@@ -601,6 +601,13 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 .acts button:hover .tip,.acts button.ok .tip{opacity:1}
 @media (hover:none){.acts button:hover .tip{opacity:0}.acts button.ok .tip{opacity:1}}
 @media (prefers-reduced-motion:reduce){.acts .wave i{animation:none}}
+
+/* fenêtre compte : le formulaire défile dans la fenêtre et le bouton de validation reste toujours visible */
+#acct-dlg .vbody.acct{max-height:min(92vh,760px)}
+#acct-dlg .acct-main{max-height:min(92vh,760px);overflow-y:auto;overscroll-behavior:contain}
+#acct-dlg .acct-side{max-height:min(92vh,760px)}
+#acct-dlg form .actions{position:sticky;bottom:-24px;z-index:2;margin:4px -30px -24px;padding:12px 30px 20px;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
+@media (max-width:760px){#acct-dlg .acct-main{max-height:none;overflow:visible}#acct-dlg .acct-side{max-height:none}#acct-dlg form .actions{bottom:0;margin:4px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}#acct-dlg .vbody .acct-ecg{display:none}}
 </style>
 </head>
 <body>
