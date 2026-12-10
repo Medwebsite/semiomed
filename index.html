@@ -481,11 +481,19 @@ async function apiFetch(payload, signal){
   return r;
 }
 let engine = store.get("semio-engine") || "pro";
+// Sémio-1 n'est jamais téléchargé automatiquement : on regarde seulement s'il est déjà dans le cache de l'appareil
+let localCached = false;
+async function checkLocalCache(){
+  try{ const L = await wllama.cacheManager.list(); localCached = L.some(e => /\.gguf$/i.test(e.name) && !/mmproj/i.test(e.name) && e.metadata && e.size >= e.metadata.originalSize); }catch{ localCached = false; }
+  updateEngineUI();
+}
 $("engine").value = engine;
 function updateEngineUI(){
   if (engine === "local"){
     if (localReady) setModelUI("ready", "Sémio-1 prêt · hors ligne", "Tout tourne sur ton ordinateur (plus lent, mais sans Internet).");
-    else setModelUI("", "Sémio-1 hors ligne non chargé", "Télécharge le modèle une fois (environ 3 Go) avec le bouton à droite.");
+    else if (localCached) setModelUI("", "Sémio-1 déjà sur cet appareil", "Rien à télécharger : clique sur « Activer Sémio-1 » pour le lancer.");
+    else setModelUI("", "Sémio-1 hors ligne non téléchargé", "Rien n'est téléchargé sans ton accord. Si tu veux l'utiliser sans Internet, clique sur « Télécharger Sémio-1 » (environ 3 Go, une seule fois, de préférence en Wi-Fi).");
+    $("loadBtn").textContent = localCached ? "Activer Sémio-1" : "Télécharger Sémio-1 (≈ 3 Go)";
     $("loadBtn").hidden = localReady;
   } else {
     if (!API_URL) setModelUI("err", "Serveur Sémio en cours d'installation", "En attendant, choisis « Sémio-1 · hors ligne ».");
@@ -509,7 +517,7 @@ async function modelUrl(){
 }
 async function loadModel(){
   $("loadBtn").disabled = true;
-  setModelUI("loading", "Connexion…", "Le téléchargement peut prendre plusieurs minutes la première fois.");
+  setModelUI("loading", localCached ? "Lancement de Sémio-1…" : "Connexion…", localCached ? "Lecture du modèle déjà enregistré sur ton appareil." : "Le téléchargement peut prendre plusieurs minutes.");
   try{
     const url = await modelUrl();
     await wllama.loadModelFromUrl(url, {
@@ -517,10 +525,10 @@ async function loadModel(){
       progressCallback: ({ loaded, total }) => {
         $("mbar").hidden = false; const pct = total ? Math.min(100, loaded / total * 100) : 0;
         $("mfill").style.width = pct.toFixed(1) + "%";
-        setModelUI("loading", "Téléchargement de Sémio-1… " + pct.toFixed(0) + " %", fmtGB(loaded) + " / " + fmtGB(total) + " (la 1re fois seulement)");
+        setModelUI("loading", (localCached ? "Lancement de Sémio-1… " : "Téléchargement de Sémio-1… ") + pct.toFixed(0) + " %", localCached ? "Depuis ton appareil, sans Internet." : fmtGB(loaded) + " / " + fmtGB(total) + " (une seule fois)");
       },
     });
-    localReady = true; $("mbar").hidden = true; store.set("semio-loaded", "1");
+    localReady = true; localCached = true; $("mbar").hidden = true; store.set("semio-loaded", "1");
   }catch(err){
     setModelUI("err", "Échec du chargement de Sémio-1", err.message); $("loadBtn").disabled = false; $("mbar").hidden = true; return;
   }
@@ -528,7 +536,7 @@ async function loadModel(){
 }
 $("loadBtn").addEventListener("click", loadModel);
 updateEngineUI();
-if (engine === "local" && store.get("semio-loaded") === "1") loadModel();
+checkLocalCache();
 
 async function genRemote(messages, maxTokens, onToken, model = engine, temperature){
   for (let essai = 0; ; essai++){
