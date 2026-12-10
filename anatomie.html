@@ -599,8 +599,9 @@ cv.addEventListener('pointerdown',e=>{dragged=false;cv.__d=[e.clientX,e.clientY]
 cv.addEventListener('pointermove',e=>{if(cv.__d&&!dragged&&Math.hypot(e.clientX-cv.__d[0],e.clientY-cv.__d[1])>8)dragged=true},true);
 addEventListener('pointerup',()=>{if(cv.__d&&!dragged&&cv.__c&&!anim){const c=cv.__c;setTimeout(()=>{if(dragged||anim)return;ctl.enableDamping=false;ctl.update();cam.position.copy(c[0]);ctl.target.copy(c[1]);ctl.update();ctl.enableDamping=true;dirty=true},0)}cv.__d=null},true);
 ctl.addEventListener('start',()=>{ctlDown=true;lastAct=performance.now()});
-ctl.addEventListener('change',()=>{if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
-ctl.addEventListener('end',()=>{ctlDown=false;lastAct=performance.now();if(!moving)return;clearTimeout(prT);prT=setTimeout(()=>{moving=false;if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true},350)});
+let lastChg=0;cv.addEventListener('wheel',()=>{dragged=true},{capture:true,passive:true});
+ctl.addEventListener('change',()=>{lastChg=performance.now();if(!ctlDown||moving||!dragged)return;clearTimeout(prT);moving=true;if(R.shadowMap.enabled)R.shadowMap.autoUpdate=false;if(PR_LO<PR_HI)setPR(PR_LO)});
+ctl.addEventListener('end',()=>{ctlDown=false;lastAct=performance.now();if(!moving)return;clearTimeout(prT);const settle=()=>{if(ctlDown)return;if(performance.now()-lastChg<220){prT=setTimeout(settle,120);return}moving=false;if(R.shadowMap.enabled){R.shadowMap.autoUpdate=true;R.shadowMap.needsUpdate=true}setPR(PR_HI);dirty=true};prT=setTimeout(settle,250)});
 // ---------- chargement
 const PIX=new Map(A.parts.map((p,i)=>[p,i]));const byFile={};A.parts.forEach(p=>{(byFile[p[10]]=byFile[p[10]]||[]).push(p)});
 const FILES=Object.keys(A.files),total=FILES.reduce((a,f)=>a+A.files[f],0);let done=0,ready=false;

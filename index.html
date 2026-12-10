@@ -580,6 +580,27 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 .chatwrap .composer .run[disabled]{opacity:.45}
 @media (max-width:900px){.chatwrap{min-height:calc(100vh - 170px)}.chatwrap .composer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.chat-sugg{grid-template-columns:1fr}.msg.u{max-width:88%}.msg.a{padding-left:0;padding-top:44px}.msg.a::before{width:30px;height:30px;background-size:19px}[dir="rtl"] .msg.a{padding-right:0}.chatopts #chat-new{margin-inline-start:0}}
 @media (prefers-reduced-motion:reduce){dialog.viewer[open],.msg,.chat-hello i{animation:none}.atabs::before{transition:none}}
+
+/* --- actions sous les réponses : copier, écouter, régénérer */
+.msg.a .acts{display:flex;align-items:center;gap:2px;margin-top:10px;opacity:0;transition:opacity .2s}
+.msg.a:hover .acts,.msg.a:focus-within .acts,.msg.a.lastA .acts,.msg.a .acts:has(.on){opacity:1}
+@media (hover:none){.msg.a .acts{opacity:1}}
+.acts button{position:relative;width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+.acts button:hover{background:rgba(148,170,220,.1);color:var(--ink)}
+.acts button:active{transform:scale(.92)}
+.acts svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acts button.ok{color:var(--ok)}
+.acts button.on{color:var(--accent-2);background:rgba(226,184,74,.12)}
+:root[data-theme="light"] .acts button.on{color:var(--accent)}
+.acts .wave{display:none;align-items:center;gap:2px;height:16px}
+.acts button.on .wave{display:flex}.acts button.on .spk{display:none}
+.acts .wave i{width:3px;border-radius:2px;background:currentColor;animation:wv .9s ease-in-out infinite}
+.acts .wave i:nth-child(1){height:6px}.acts .wave i:nth-child(2){height:14px;animation-delay:.15s}.acts .wave i:nth-child(3){height:9px;animation-delay:.3s}.acts .wave i:nth-child(4){height:12px;animation-delay:.45s}
+@keyframes wv{50%{transform:scaleY(.35)}}
+.acts .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11.5px/1 var(--f-display);padding:6px 8px;border-radius:8px;background:var(--ink);color:var(--bg);pointer-events:none;opacity:0;transition:opacity .15s}
+.acts button:hover .tip,.acts button.ok .tip{opacity:1}
+@media (hover:none){.acts button:hover .tip{opacity:0}.acts button.ok .tip{opacity:1}}
+@media (prefers-reduced-motion:reduce){.acts .wave i{animation:none}}
 </style>
 </head>
 <body>
@@ -1206,7 +1227,7 @@ async function ask(key, shown, prompt, maxTokens, followUp, query){
   }catch(err){ a.replaceChildren(el("div", "banner err", "Erreur : " + err.message)); }
   finally{ busy = false; s.composer.querySelector(".stop").hidden = true; refreshButtons(); }
 }
-function refreshButtons(){ document.querySelectorAll(".run").forEach(b => { b.disabled = !ready || busy; }); }
+function refreshButtons(){ document.querySelectorAll(".run").forEach(b => { b.disabled = !ready || busy; }); if (!busy && window.semioActs) setTimeout(window.semioActs, 0); }
 refreshButtons();
 
 ["cas","cours","meca"].forEach(key => {
@@ -1444,8 +1465,17 @@ chat.histId = store.get("semio-chat-id") || null;
 function drawChat(){
   const th0 = $("chat-thread"); th0.replaceChildren();
   chat.history.forEach(m => { if (m.role === "user") th0.append(el("div", "msg u", m.content)); else { const d = el("div", "msg a"); d.append(md(m.content)); th0.append(d); } });
+  if (window.semioActs) setTimeout(window.semioActs, 0);
 }
 if (chat.history.length) drawChat();
+window.semioRegenChat = () => {
+  if (busy || !ready) return;
+  const th = $("chat-thread"), us = [...th.querySelectorAll(".msg.u")], lastU = us[us.length - 1]; if (!lastU) return;
+  const q = lastU.textContent; let n = lastU.nextElementSibling;
+  while (n){ const nx = n.nextElementSibling; n.remove(); n = nx; } lastU.remove();
+  const h = chat.history; if (h.length >= 2 && h[h.length - 1].role === "assistant" && h[h.length - 2].content === q){ chat.history = h.slice(0, -2); saveChat(); }
+  $("chat-in").value = q; $("chat-form").requestSubmit();
+};
 document.querySelectorAll(".uselib").forEach(c => c.addEventListener("change", () => { c.dataset.touched = 1; }));
 $("chat-in").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("chat-form").requestSubmit(); } });
 $("chat-new").onclick = () => { chat.history = []; chat.histId = null; store.set("semio-chat-id", ""); saveChat(); $("chat-thread").replaceChildren(el("div", "empty", "Nouvelle discussion. Pose ta question.")); };
@@ -2046,6 +2076,7 @@ const I18N_RX = [
 Object.assign(I18N, {"Valide d'abord la vérification anti-robot ci-dessus.": ["Please complete the anti-bot check above first.", "أكمل أولاً التحقق من أنك لست روبوتاً أعلاه."], "Trop de questions en peu de temps : attends une minute puis réessaie.": ["Too many questions in a short time: wait a minute and try again.", "أسئلة كثيرة في وقت قصير: انتظر دقيقة ثم أعد المحاولة."]});
 Object.assign(I18N, {"Accueil": ["Home", "الرئيسية"], "Apprendre": ["Learn", "تعلّم"], "S'entraîner": ["Practise", "تدرّب"], "Chercher": ["Search", "ابحث"], "Discuter": ["Chat", "ناقش"], "Menu": ["Menu", "القائمة"], "Comprendre la médecine, pas seulement la réciter. Cas cliniques, cours expliqués, mécanismes, recherche et atlas 3D, au même endroit.": ["Understand medicine, don't just recite it. Clinical cases, explained lectures, mechanisms, research and a 3D atlas, all in one place.", "افهم الطب، لا تحفظه فقط. حالات سريرية، دروس مشروحة، آليات، بحث وأطلس ثلاثي الأبعاد في مكان واحد."], "Que veux-tu faire ?": ["What do you want to do?", "ماذا تريد أن تفعل؟"], "Ouvrir": ["Open", "افتح"], "Un atlas en 3D à faire tourner du bout des doigts : coupes, légendes et quiz sur près de 3 000 structures.": ["A 3D atlas you can spin with your fingertips: sections, labels and quizzes on nearly 3,000 structures.", "أطلس ثلاثي الأبعاد تديره بأطراف أصابعك: مقاطع وتسميات واختبارات على قرابة 3000 بنية."], "Pose n'importe quelle question : Sémio garde le fil de la conversation, comme un tuteur.": ["Ask any question: Sémio keeps track of the conversation, like a tutor.", "اطرح أي سؤال: يتابع سيميو المحادثة مثل مدرّس خاص."], "Saisis une observation : Sémio raisonne avec toi jusqu'au diagnostic et à la conduite à tenir.": ["Enter a case: Sémio reasons with you up to the diagnosis and management.", "أدخل حالة: يفكر سيميو معك حتى التشخيص وخطة العلاج."], "Radio, scanner, ECG, bilan sanguin : envoie une photo, Sémio l'analyse et t'explique.": ["X-ray, CT, ECG, blood tests: send a photo and Sémio analyses and explains it.", "أشعة، سكانر، تخطيط قلب، تحاليل: أرسل صورة ويحللها سيميو ويشرحها لك."], "Un sujet, et Sémio rédige un cours structuré, de la définition aux points clés.": ["One topic, and Sémio writes a structured lecture, from definition to key points.", "موضوع واحد، ويكتب سيميو درساً منظماً من التعريف إلى النقاط الأساسية."], "Un « pourquoi » ou un « comment » : la physiopathologie expliquée étape par étape.": ["A “why” or a “how”: pathophysiology explained step by step.", "سؤال «لماذا» أو «كيف»: الفيزيولوجيا المرضية مشروحة خطوة بخطوة."], "De vrais articles PubMed, résumés en français et cités un par un.": ["Real PubMed articles, summarised and cited one by one.", "مقالات حقيقية من PubMed، ملخّصة ومُستشهد بها واحدة واحدة."], "Tes livres en PDF restent sur ton appareil, et Sémio cherche dedans pour mieux te répondre.": ["Your PDF books stay on your device, and Sémio searches them to answer you better.", "تبقى كتبك بصيغة PDF على جهازك، ويبحث فيها سيميو ليجيبك أفضل."], "QCM d'entraînement derrière Sémio-2b": ["practice MCQs behind Sémio-2b", "سؤال متعدد الخيارات وراء Sémio-2b"], "structures dans l'atlas 3D": ["structures in the 3D atlas", "بنية في الأطلس ثلاثي الأبعاد"], "outils pour apprendre et réviser": ["tools to learn and revise", "أدوات للتعلم والمراجعة"], "langues : français, anglais, arabe": ["languages: French, English, Arabic", "لغات: الفرنسية، الإنجليزية، العربية"], "Reprendre ta discussion": ["Resume your conversation", "تابع محادثتك"], "MONITEUR": ["MONITOR", "الشاشة"], "Touche-moi": ["Tap me", "المسني"], "FC": ["HR", "النبض"], "PA": ["BP", "الضغط"], "Pose ta question à Sémio": ["Ask Sémio your question", "اطرح سؤالك على سيميو"], "Moniteur : touche-le pour accélérer le cœur": ["Monitor: tap it to speed up the heart", "الشاشة: المسها لتسريع القلب"], "Navigation": ["Navigation", "التنقل"], "Navigation rapide": ["Quick navigation", "تنقل سريع"]});
 Object.assign(I18N, {"Ton espace pour apprendre la médecine": ["Your space to learn medicine", "فضاؤك لتعلّم الطب"], "Ton historique sur tous tes appareils": ["Your history on all your devices", "سجلّك على كل أجهزتك"], "Tes discussions, cas et cours sauvegardés": ["Your chats, cases and lectures saved", "محادثاتك وحالاتك ودروسك محفوظة"], "Gratuit et rapide à créer": ["Free and quick to set up", "مجاني وسريع الإنشاء"], "Téléphone": ["Phone", "الهاتف"], "Pays et indicatif": ["Country and dialling code", "البلد ورمز الاتصال"], "Afficher le mot de passe": ["Show password", "إظهار كلمة المرور"], "Fermer": ["Close", "إغلاق"], "Entre ton numéro de téléphone (choisis d'abord ton pays).": ["Enter your phone number (choose your country first).", "أدخل رقم هاتفك (اختر بلدك أولاً)."], "Se connecter": ["Sign in", "تسجيل الدخول"], "Rien pour l'instant": ["Nothing yet", "لا شيء حتى الآن"], "Aucun résultat": ["No results", "لا توجد نتائج"], "Rechercher dans l'historique…": ["Search your history…", "ابحث في السجل…"], "Tout": ["All", "الكل"], "Aujourd'hui": ["Today", "اليوم"], "Hier": ["Yesterday", "أمس"], "Cette semaine": ["This week", "هذا الأسبوع"], "Plus ancien": ["Older", "أقدم"], "Supprimer": ["Delete", "حذف"], "Écris ta question à Sémio…": ["Ask Sémio your question…", "اكتب سؤالك لسيميو…"]});
+Object.assign(I18N, {"Copier": ["Copy", "نسخ"], "Copié": ["Copied", "تم النسخ"], "Écouter": ["Listen", "استمع"], "Arrêter la lecture": ["Stop reading", "إيقاف القراءة"], "Régénérer la réponse": ["Regenerate the answer", "إعادة توليد الإجابة"], "La lecture à voix haute n'est pas disponible sur ce navigateur.": ["Reading aloud isn't available in this browser.", "القراءة بصوت عالٍ غير متاحة في هذا المتصفح."]});
 Object.assign(I18N, {"✓ Vérification anti-robot réussie": ["✓ Anti-bot check passed", "✓ تم التحقق بنجاح"]});
 let LANG = store.get("semio-lang") || "fr";
 const LI = () => (LANG === "en" ? 0 : 1);
@@ -2365,6 +2396,93 @@ if (box){ box.rows = 1; box.addEventListener("input", grow); $("chat-form").addE
 { const ls = $("lang-sel"), S = { fr: "FR", en: "EN", ar: "ع" }; if (ls) [...ls.options].forEach(o => o.textContent = S[o.value] || o.textContent); }
 })();
 
+</script>
+<script>
+// ===================== actions sous les réponses : copier, écouter, régénérer =====================
+(function(){
+const IC = {
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  spk: '<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+  regen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5A8 8 0 1 1 17.5 6"/><path d="M20 4v5h-5"/></svg>',
+};
+const TT = { fr: { copy: "Copier", ok: "Copié", spk: "Écouter", stop: "Arrêter la lecture", regen: "Régénérer la réponse", no: "La lecture à voix haute n'est pas disponible sur ce navigateur." },
+  en: { copy: "Copy", ok: "Copied", spk: "Listen", stop: "Stop reading", regen: "Regenerate the answer", no: "Reading aloud isn't available in this browser." },
+  ar: { copy: "نسخ", ok: "تم النسخ", spk: "استمع", stop: "إيقاف القراءة", regen: "إعادة توليد الإجابة", no: "القراءة بصوت عالٍ غير متاحة في هذا المتصفح." } };
+const tt = k => (TT[document.documentElement.lang] || TT.fr)[k];
+const textOf = a => { const bar = a.querySelector(".acts"), src = a.querySelector(".srcs"); if (bar) bar.hidden = true; if (src) src.hidden = true; const t = a.innerText; if (bar) bar.hidden = false; if (src) src.hidden = false; return t.trim(); };
+function mkBtn(kind, label){ const b = document.createElement("button"); b.type = "button"; b.className = "act-" + kind; b.setAttribute("aria-label", label); b.innerHTML = IC[kind] + '<span class="tip" data-notr>' + label + "</span>"; return b; }
+
+// --- copier
+async function copy(a, b){
+  const t = textOf(a);
+  try{ await navigator.clipboard.writeText(t); }
+  catch{ const x = document.createElement("textarea"); x.value = t; x.style.position = "fixed"; x.style.opacity = "0"; document.body.append(x); x.select(); try{ document.execCommand("copy"); }catch{} x.remove(); }
+  b.classList.add("ok"); b.innerHTML = IC.ok + '<span class="tip" data-notr>' + tt("ok") + "</span>";
+  setTimeout(() => { b.classList.remove("ok"); b.innerHTML = IC.copy + '<span class="tip" data-notr>' + tt("copy") + "</span>"; }, 1600);
+}
+
+// --- lire à voix haute (voix du navigateur, dans la langue du texte)
+const synth = window.speechSynthesis; let speaking = null;
+function pickVoice(code){
+  const vs = synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code)); if (!vs.length) return null;
+  const pref = code === "fr" ? ["fr-fr", "fr-ma", "fr-be", "fr-ca"] : code === "ar" ? ["ar-ma", "ar-sa", "ar"] : ["en-gb", "en-us"];
+  const score = v => (/(natural|neural|premium|enhanced|google|online)/i.test(v.name) ? 10 : 0) + (pref.indexOf(v.lang.toLowerCase()) >= 0 ? 5 - pref.indexOf(v.lang.toLowerCase()) : 0) + (v.localService ? 0 : 1);
+  return vs.sort((x, y) => score(y) - score(x))[0];
+}
+function langOf(t){
+  if (/[؀-ۿ]/.test(t.slice(0, 400))) return "ar";
+  const fr = (t.match(/\b(le|la|les|des|est|une|et|du|pour|dans|avec|qui)\b/gi) || []).length, en = (t.match(/\b(the|and|is|of|to|with|for|that|are|in)\b/gi) || []).length;
+  return en > fr * 1.3 ? "en" : "fr";
+}
+function chunks(t){
+  t = t.replace(/[#*_`>|]/g, " ").replace(/\s*\n+\s*/g, ". ").replace(/\.\s*\./g, ".").replace(/\s{2,}/g, " ");
+  const parts = t.split(/(?<=[.!?؟:;])\s+/), out = []; let cur = "";
+  parts.forEach(p => { if ((cur + " " + p).length > 220 && cur){ out.push(cur); cur = p; } else cur = cur ? cur + " " + p : p; });
+  if (cur) out.push(cur);
+  return out.flatMap(c => c.length <= 260 ? [c] : c.match(/.{1,240}(\s|$)/g) || [c]);
+}
+function stopSpeak(){ if (synth) synth.cancel(); if (speaking){ speaking.classList.remove("on"); speaking.setAttribute("aria-label", tt("spk")); speaking.querySelector(".tip").textContent = tt("spk"); } speaking = null; }
+function speak(a, b){
+  if (!synth || !window.SpeechSynthesisUtterance){ alertTip(b, tt("no")); return; }
+  if (speaking === b){ stopSpeak(); return; }
+  stopSpeak();
+  const text = textOf(a), code = langOf(text), v = pickVoice(code), list = chunks(text); if (!list.length) return;
+  speaking = b; b.classList.add("on"); b.setAttribute("aria-label", tt("stop")); b.querySelector(".tip").textContent = tt("stop");
+  list.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); if (v) u.voice = v; u.lang = v ? v.lang : (code === "ar" ? "ar-SA" : code === "en" ? "en-GB" : "fr-FR"); u.rate = 1; u.pitch = 1;
+    if (i === list.length - 1) u.onend = () => { if (speaking === b) stopSpeak(); };
+    u.onerror = () => { if (speaking === b && i === list.length - 1) stopSpeak(); };
+    synth.speak(u); });
+}
+function alertTip(b, msg){ const t = b.querySelector(".tip"), old = t.textContent; t.textContent = msg; b.classList.add("ok"); setTimeout(() => { b.classList.remove("ok"); t.textContent = old; }, 2600); }
+if (synth){ synth.getVoices(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = () => synth.getVoices(); }
+addEventListener("pagehide", () => { if (synth) synth.cancel(); });
+
+// --- ajoute la barre sous chaque réponse terminée
+window.semioActs = function(){
+  document.querySelectorAll(".thread").forEach(th => {
+    const as = [...th.querySelectorAll(":scope > .msg.a")];
+    as.forEach((a, i) => {
+      a.classList.toggle("lastA", i === as.length - 1);
+      const txt = textOf(a);
+      if (!txt || a.querySelector(":scope > .banner.err") || /^(Réflexion…|Recherche)/.test(txt)) { a.querySelector(".acts")?.remove(); return; }
+      let bar = a.querySelector(":scope > .acts");
+      if (!bar){ bar = document.createElement("div"); bar.className = "acts"; bar.setAttribute("data-notr", "");
+        const c = mkBtn("copy", tt("copy")), s = mkBtn("spk", tt("spk"));
+        c.onclick = () => copy(a, c); s.onclick = () => speak(a, s); bar.append(c, s); a.append(bar); }
+      // régénérer : dernière réponse de la discussion, ou première réponse d'un cas, d'un cours, d'un mécanisme
+      const key = th.id === "chat-thread" ? "chat" : (th.closest("[data-panel]") || {}).dataset?.panel;
+      const can = i === as.length - 1 && (key === "chat" || (["cas", "cours", "meca"].includes(key) && as.length === 1));
+      let r = bar.querySelector(".act-regen");
+      if (can && !r){ r = mkBtn("regen", tt("regen")); r.onclick = () => { stopSpeak(); if (key === "chat") window.semioRegenChat && window.semioRegenChat(); else document.getElementById("f-" + key)?.requestSubmit(); }; bar.append(r); }
+      if (!can && r) r.remove();
+    });
+  });
+};
+// les textes des boutons suivent la langue
+new MutationObserver(() => document.querySelectorAll(".acts button").forEach(b => { const k = b.className.match(/act-(\w+)/)?.[1]; if (!k || b.classList.contains("ok") || b.classList.contains("on")) return; b.setAttribute("aria-label", tt(k)); const t = b.querySelector(".tip"); if (t) t.textContent = tt(k); }))
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
 </script>
 </body>
 </html>
