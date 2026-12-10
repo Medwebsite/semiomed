@@ -165,6 +165,27 @@ dialog.viewer::backdrop{background:rgba(4,8,20,.75)}
 .thumb-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:rgba(8,18,38,.88);color:var(--accent-2);cursor:pointer;font-size:16px;line-height:1}
 .msg.u .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .msg.u .mini img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid rgba(212,175,55,.35)}
+
+/* Accueil vivant : tracé ECG qui défile dans l'en-tête, logo qui bat, onglets et boutons qui réagissent */
+header.top{position:relative;overflow:hidden}
+header.top>.wrap{position:relative;z-index:1}
+header.top.ecg-on .wrap{padding-bottom:58px}
+#ecg-bg{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;pointer-events:none;z-index:0;opacity:.85}
+.brand h1 .ecg-logo{overflow:visible;cursor:pointer;transform-origin:50% 55%;transition:transform .18s}
+.ecg-logo .ecg-run{stroke-dasharray:24 76;stroke-dashoffset:100;filter:drop-shadow(0 0 3px rgba(241,215,126,.9));animation:ecgRun var(--beat,1s) linear infinite}
+.ecg-logo.beat{animation:ecgBeat .32s ease-out}
+@keyframes ecgRun{to{stroke-dashoffset:0}}
+@keyframes ecgBeat{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}
+.brand h1 .gold{background-image:linear-gradient(100deg,#d4af37 0%,#ecd06b 40%,#fff3c4 50%,#ecd06b 60%,#b8902a 100%);background-size:250% 100%;animation:goldShine 7s ease-in-out infinite}
+@keyframes goldShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.tab,.tablink{transition:color .2s,border-color .25s,background-color .2s}
+.tab:hover,.tablink:hover{background:var(--accent-soft)}
+[data-panel]:not([hidden]){animation:panelIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{transition:transform .12s,filter .2s,box-shadow .2s}
+.btn:active:not([disabled]){transform:scale(.97)}
+.btn-primary:hover:not([disabled]){box-shadow:0 6px 20px rgba(212,175,55,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+@media (prefers-reduced-motion:reduce){#ecg-bg{display:none}.ecg-logo .ecg-run,.ecg-logo.beat,.brand h1 .gold,[data-panel]:not([hidden]){animation:none}.ecg-logo .ecg-run{stroke-dasharray:none;filter:none}}
 </style>
 </head>
 <body>
@@ -172,7 +193,7 @@ dialog.viewer::backdrop{background:rgba(4,8,20,.75)}
   <div class="wrap">
     <div class="brand">
       <span class="label">L'IA médicale pour tous</span>
-      <h1><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 12h8l3-8 4 16 3-12 2 4h12" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="gold">Sémio</span><span class="by">par YM</span></h1>
+      <h1><svg class="ecg-logo" width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path class="ecg-base" d="M1 12h8l3-8 4 16 3-12 2 4h12" pathLength="100" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="ecg-run" d="M1 12h8l3-8 4 16 3-12 2 4h12" pathLength="100" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="gold">Sémio</span><span class="by">par YM</span></h1>
       <p>Cas cliniques, cours, mécanismes, recherche, discussion libre et bibliothèque. Sémio-Pro et Sémio-2b répondent en quelques secondes ; Sémio-1 peut aussi tourner hors ligne sur ton ordinateur.</p>
     </div>
     <p class="disclaimer">Outil d'information et d'apprentissage. Peut se tromper : vérifie toujours auprès d'un professionnel de santé. Ne remplace pas une consultation ; en cas d'urgence, appelle le SAMU (141 au Maroc, 15 en France).</p>
@@ -1612,6 +1633,32 @@ $("theme-btn").onclick = () => setTheme(document.documentElement.dataset.theme =
 setTheme(store.get("semio-theme") || "dark");
 setLang(LANG);
 
+</script>
+<script>
+// Moniteur ECG de l'en-tête : un tracé doré balaie le papier millimétré, comme un scope ; le logo bat à chaque QRS.
+(function(){const hd=document.querySelector('header.top');if(!hd||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cv=document.createElement('canvas');cv.id='ecg-bg';cv.setAttribute('aria-hidden','true');hd.prepend(cv);hd.classList.add('ecg-on');const cx=cv.getContext('2d');
+ const logo=document.querySelector('.ecg-logo');let bpm=72,W=0,H=0,dpr=1,x=0,last=0,ph=0,py=null,vis=true,run=true,boost=0;
+ const g=(u,c,w,a)=>a*Math.exp(-((u-c)/w)*((u-c)/w));
+ const wave=u=>g(u,.16,.035,.11)+g(u,.285,.010,-.13)+g(u,.30,.009,1)+g(u,.318,.012,-.28)+g(u,.52,.055,.24);
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=hd.getBoundingClientRect().width;H=56;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);x=0;py=null}
+ function yOf(v){return H*.66-v*H*.52}
+ function beat(){if(!logo)return;logo.classList.remove('beat');void logo.getBoundingClientRect();logo.classList.add('beat')}
+ function step(t){if(!run)return;requestAnimationFrame(step);if(!vis||document.hidden){last=t;return}
+  const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(boost>0){boost=Math.max(0,boost-dt);bpm=72+60*Math.min(1,boost/3)}else bpm=72;
+  logo&&logo.style.setProperty('--beat',(60/bpm).toFixed(2)+'s');
+  const speed=Math.max(140,W/5.5),n=Math.max(1,Math.ceil(speed*dt/2));
+  cx.lineWidth=1.8;cx.lineJoin=cx.lineCap='round';cx.strokeStyle='#e9c95a';cx.shadowColor='rgba(241,215,126,.85)';cx.shadowBlur=6;
+  for(let k=0;k<n;k++){const ox=x,oph=ph;x+=speed*dt/n;ph+=dt/n*bpm/60;if(Math.floor(ph-.30)>Math.floor(oph-.30))beat();
+   if(x>W){x=0;py=null}const y=yOf(wave(ph%1));
+   cx.save();cx.shadowBlur=0;cx.clearRect(x,0,26,H);cx.restore();
+   if(py!=null&&x>ox){cx.beginPath();cx.moveTo(ox,py);cx.lineTo(x,y);cx.stroke()}py=y}
+ }
+ size();addEventListener('resize',()=>{clearTimeout(size.t);size.t=setTimeout(size,150)});
+ if('IntersectionObserver' in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(hd);
+ // un clic sur le logo : petite tachycardie pendant quelques secondes
+ logo&&logo.addEventListener('click',()=>{boost=4;beat()});
+ requestAnimationFrame(step)})();
 </script>
 </body>
 </html>
