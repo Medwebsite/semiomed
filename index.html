@@ -1965,7 +1965,7 @@ async function findRecos(key, text){
       const dx = await genRemote([{ role: "user", content: `${String(text).slice(0, 2500)}\n\nDonne uniquement le diagnostic le plus probable, en 2 à 6 mots, sans phrase ni ponctuation.` }], 20, () => {}, "pro", 0);
       topic = (dx || "").split("\n")[0].replace(/[*«»"#.]/g, " ").trim() || topic;
     }
-    const r = await apiFetch({ search: "recommandations prise en charge " + topic, reco: true });
+    const r = await apiFetch({ search: "recommandations " + (new Date().getFullYear() - 1) + " prise en charge " + topic, reco: true });
     if (!r.ok) return [];
     const j = await r.json();
     return (j.results || []).filter(x => x.url && x.text && x.text.length > 200).slice(0, 3);
