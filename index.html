@@ -124,6 +124,38 @@ textarea{resize:vertical}
 .msg.a ul,.msg.a ol{margin:0 0 8px;padding-left:20px}
 .msg.a li{margin:2px 0}
 .msg.a code{font-family:var(--f-mono);font-size:13px;background:var(--paper);padding:1px 4px;border-radius:4px}
+.msg.a.cards{background:transparent;border:0;padding:0}
+.cc{display:flex;flex-direction:column;gap:12px}
+.cc-sev{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:700 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:1px solid}
+.cc-sev::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.cc-sev.crit{color:var(--crit);background:var(--crit-soft)} .cc-sev.warn{color:var(--warn);background:var(--warn-soft)} .cc-sev.ok{color:var(--ok);background:var(--ok-soft)}
+.cc-card{background:var(--field);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px}
+.cc-card.crit{border-left-color:var(--crit)} .cc-card.ok{border-left-color:var(--ok)} .cc-card.warn{border-left-color:var(--warn)}
+.cc-card>h3{display:flex;align-items:center;gap:8px;font:700 15px/1.2 var(--f-display);margin:0 0 8px;color:var(--accent-2)}
+.cc-card.crit>h3{color:var(--crit)}
+.cc-ico{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--accent-soft);font-size:13px}
+.cc .cc-card strong{color:var(--ink)}
+.cc-card p:last-child,.cc-card ul:last-child,.cc-card ol:last-child{margin-bottom:0}
+.cc-flags li::marker{color:var(--crit)}
+.cc-dx{border:1px solid var(--line);border-radius:9px;margin:0 0 8px;background:var(--paper)}
+.cc-dx:last-child{margin-bottom:0}
+.cc-dx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 12px}
+.cc-dx>summary::-webkit-details-marker{display:none}
+.cc-rk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-2);font:700 13px/1 var(--f-display)}
+.cc-dx.must .cc-rk{background:var(--crit-soft);color:var(--crit)}
+.cc-nm{font-weight:700;color:var(--ink);min-width:0}
+.cc-tag{display:inline-block;margin-left:6px;font:700 10px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--crit);background:var(--crit-soft);border:1px solid var(--crit);padding:3px 6px;border-radius:5px;vertical-align:middle}
+.cc-pb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.cc-bar{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.cc-bar i{display:block;height:100%;background:var(--accent)}
+.cc-pb.hi .cc-bar i{width:90%;background:var(--crit)} .cc-pb.md .cc-bar i{width:55%;background:var(--warn)} .cc-pb.lo .cc-bar i{width:22%;background:var(--ok)}
+.cc-db{padding:0 12px 10px 48px;font-size:14px}
+.cc-chip{display:inline-block;margin-right:6px;font:700 10px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:5px;vertical-align:1px}
+.cc-chip.p1{color:var(--crit);background:var(--crit-soft)} .cc-chip.p2{color:var(--warn);background:var(--warn-soft)} .cc-chip.p3{color:var(--ok);background:var(--ok-soft)}
+.cc-steps ol,.cc-steps ul{list-style:none;padding-left:0;counter-reset:st}
+.cc-steps li{position:relative;padding-left:32px;margin:0 0 8px;counter-increment:st}
+.cc-steps li::before{content:counter(st);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-2);font:700 12px/1 var(--f-display)}
+@media (max-width:560px){.cc-dx>summary{grid-template-columns:26px 1fr}.cc-pb{grid-column:2}.cc-db{padding-left:12px}}
 .msg.a .warnline{border-left:3px solid var(--crit);background:var(--crit-soft);padding:6px 10px;border-radius:0 6px 6px 0;margin:4px 0 8px}
 .empty{color:var(--muted)}
 .empty ul{margin:6px 0 0;padding-left:20px}
@@ -1218,6 +1250,74 @@ function md(text){
   return f;
 }
 
+function casCards(text){
+  const T = String(text); const wrap = el("div", "cc");
+  const sv = T.match(/gravit[ée]\s*\**\s*:?\s*\**\s*(urgence vitale|non urgent|urgent)/i);
+  if (sv){ const k = sv[1].toLowerCase(); wrap.append(el("div", "cc-sev " + (k === "urgence vitale" ? "crit" : k === "urgent" ? "warn" : "ok"), "Gravité : " + sv[1])); }
+  const secs = []; let cur = { title: "", lines: [] };
+  for (const line of T.split("\n")){
+    const m = line.match(/^#{1,3}\s+(.*)/);
+    if (m && !/^\s*#{3}\s+\d/.test(line)){ secs.push(cur); cur = { title: m[1].replace(/\*+/g, "").trim(), lines: [] }; }
+    else cur.lines.push(line);
+  }
+  secs.push(cur);
+  const TYPES = [
+    [/drapeau|signes? de gravit/i, "crit", "⚠", "flags"], [/diagnostic/i, "", "◎", "dx"], [/examen/i, "", "⌕", "ex"],
+    [/traitement|conduite|prise en charge/i, "ok", "✚", "tx"], [/compl[ée]ter/i, "warn", "?", ""], [/p[ée]dagog/i, "", "★", ""], [/synth[èe]se/i, "", "≡", ""]];
+  for (const sc of secs){
+    let body = sc.lines.join("\n");
+    if (/synth[èe]se/i.test(sc.title) || !sc.title) body = body.replace(/^.*gravit[ée]\s*\**\s*:?\s*\**\s*(urgence vitale|non urgent|urgent)\**\.?\s*$/gim, "");
+    if (!sc.title && !body.trim()) continue;
+    if (!sc.title){ const d = el("div"); d.append(md(body)); wrap.append(d); continue; }
+    const t = TYPES.find(x => x[0].test(sc.title)) || [null, "", "•", ""];
+    const card = el("section", "cc-card " + t[1]); const h = el("h3"); h.append(el("span", "cc-ico", t[2]), document.createTextNode(sc.title)); card.append(h);
+    if (t[3] === "dx") card.append(dxList(body));
+    else if (t[3] === "ex"){ card.append(md(body)); exChips(card); }
+    else { const f = md(body); if (t[3] === "flags") card.classList.add("cc-flags"); if (t[3] === "tx") card.classList.add("cc-steps"); card.append(f); }
+    wrap.append(card);
+  }
+  return wrap;
+}
+function dxList(body){
+  const items = []; let cur = null, pre = [];
+  for (const line of body.split("\n")){
+    const m = line.match(/^(?:\d+[.)]|#{3,4}\s*\d*[.)]?)\s+(.*)/);
+    if (m){ cur = { head: m[1], rest: [] }; items.push(cur); }
+    else if (cur) cur.rest.push(line.replace(/^\s{2,}/, ""));
+    else pre.push(line);
+  }
+  if (!items.length) return md(body);
+  const f = document.createDocumentFragment(); if (pre.join("").trim()) f.append(md(pre.join("\n")));
+  items.forEach((it, i) => {
+    const all = it.head + " " + it.rest.join(" ");
+    const b = it.head.match(/\*\*(.+?)\*\*/); let name = (b ? b[1] : it.head.split(/\s[—–-]\s|\s:\s|\s\(/)[0]).replace(/\*+/g, "").replace(/\s*:\s*$/, "").trim();
+    if (name.length > 90) name = name.slice(0, 88) + "…";
+    const pm = all.match(/probabilit[ée]\s*\**\s*:?\s*\**\s*(tr[èe]s [ée]lev[ée]e|[ée]lev[ée]e|forte|moyenne|mod[ée]r[ée]e|interm[ée]diaire|faible|basse)/i);
+    const must = /ne pas rater/i.test(all);
+    const d = el("details", "cc-dx" + (must ? " must" : "")); d.open = true;
+    const sm = el("summary"); const nm = el("span", "cc-nm", name); if (must) nm.append(el("span", "cc-tag", "À ne pas rater"));
+    sm.append(el("span", "cc-rk", String(i + 1)), nm);
+    if (pm){ const p = pm[1].toLowerCase(); const lv = /lev|forte/.test(p) ? "hi" : /moy|mod|inter/.test(p) ? "md" : "lo"; const pb = el("span", "cc-pb " + lv); const bar = el("span", "cc-bar"); bar.append(el("i")); pb.append(bar, document.createTextNode(pm[1])); sm.append(pb); }
+    d.append(sm);
+    const clean = x => x.replace(/[—–-]?\s*\**\s*à ne pas rater\s*\**\s*[.;,—–-]?/gi, "").replace(/\**probabilit[ée]\s*\**\s*:?\s*\**\s*(tr[èe]s [ée]lev[ée]e|[ée]lev[ée]e|forte|moyenne|mod[ée]r[ée]e|interm[ée]diaire|faible|basse)\**\s*[.;,—–-]?/gi, "");
+    const restHead = clean(it.head.replace(/\*\*(.+?)\*\*/, "")).replace(/^\s*[—–:-]\s*/, "").trim();
+    const lines = [restHead, ...it.rest.map(clean)].filter(x => x.replace(/^[\s*•-]*/, "").trim());
+    if (lines.length){ const db = el("div", "cc-db"); db.append(md(lines.join("\n"))); d.append(db); }
+    f.append(d);
+  });
+  return f;
+}
+function exChips(card){
+  let pr = null; const P = [[/^\W*(imm[ée]diat|en urgence|urgent)/i, "p1", "Immédiat"], [/^\W*(rapide|dans les heures|secondaire)/i, "p2", "Rapide"], [/^\W*(diff[ée]r[ée]|à distance|plus tard)/i, "p3", "Différé"]];
+  card.querySelectorAll("p, h4, li").forEach(n => {
+    const tx = n.textContent.trim(); const hit = P.find(x => x[0].test(tx));
+    if (n.tagName !== "LI"){ if (hit) pr = hit; if (hit && tx.length < 40) { n.replaceChildren(el("span", "cc-chip " + hit[1], hit[2])); } return; }
+    const use = hit; if (!use) return;
+    if (hit) n.innerHTML = n.innerHTML.replace(/^(\s*<strong>)?\s*(imm[ée]diat|en urgence|urgent|rapide|diff[ée]r[ée]|secondaire)\w*\s*(<\/strong>)?\s*:?\s*(<\/strong>)?\s*/i, "");
+    n.prepend(el("span", "cc-chip " + use[1], use[2]));
+  });
+}
+
 // ================= Panneaux =================
 const state = {};
 function emptyState(key){
@@ -1265,24 +1365,24 @@ async function ask(key, shown, prompt, maxTokens, followUp, query){
     if (hits.length) fullPrompt = "Extraits de mes livres :\n\n" + hits.map(h => `[${h.short}, p. ${h.page}]\n${h.text.slice(0, 900)}`).join("\n\n") + "\n\n---\n\n" + fullPrompt;
   }
   const msgs = [sys, ...s.history.slice(-6), user(fullPrompt)];
-  let last = 0;
+  let last = 0; const R = (key === "cas" && !followUp) ? t => { a.classList.add("cards"); return casCards(t); } : md;
   try{
     const text = await generate(msgs, maxTokens, (t, tps) => {
       const now = performance.now(); if (now - last < 80) return; last = now;
-      a.replaceChildren(md(t)); speed.textContent = tps.toFixed(1) + " tokens/s";
+      a.replaceChildren(R(t)); speed.textContent = tps.toFixed(1) + " tokens/s";
     });
     let final = text;
     if (text && key === "cas" && !followUp && !short && $("check-cas")?.checked && engine !== "local" && !ctl.signal.aborted){
       const draft = a.cloneNode(true);
-      a.replaceChildren(md(text)); const note = el("div", "banner info", "Relecture du raisonnement par Sémio : vérification des erreurs et des oublis…"); a.prepend(note);
+      a.replaceChildren(R(text)); const note = el("div", "banner info", "Relecture du raisonnement par Sémio : vérification des erreurs et des oublis…"); a.prepend(note);
       const revised = await genRemote([...msgs, asst(text), user(REVIEW)], maxTokens, (t, tps) => {
         const now = performance.now(); if (now - last < 80) return; last = now;
-        a.replaceChildren(md(t)); speed.textContent = tps.toFixed(1) + " tokens/s";
+        a.replaceChildren(R(t)); speed.textContent = tps.toFixed(1) + " tokens/s";
       }, "pro");
       if (revised && revised.length > text.length * 0.5) final = revised;
       void draft;
     }
-    a.replaceChildren(md(final || "(pas de réponse)"));
+    a.replaceChildren(final ? R(final) : md("(pas de réponse)"));
     s.history.push(user(fullPrompt), asst(final));
     if (final){ if (!followUp){ s.hid = null; s.hm = []; } s.hm = [...(s.hm || []), H("u", shown), H("a", final)]; HIST.save({ id: s.hid, kind: key, title: s.hm[0].t, msgs: s.hm }).then(id => { s.hid = id; }); }
   }catch(err){ a.replaceChildren(el("div", "banner err", "Erreur : " + err.message)); }
@@ -1793,7 +1893,7 @@ async function showHistItem(id){
     bar.append(go);
   }
   const th = el("div", "thread");
-  it.msgs.forEach(m => { if (m.r === "u") th.append(el("div", "msg u", m.t)); else { const d = el("div", "msg a"); d.append(md(m.t)); th.append(d); } });
+  it.msgs.forEach((m, i) => { if (m.r === "u") th.append(el("div", "msg u", m.t)); else { const cc = it.kind === "cas" && i === 1; const d = el("div", "msg a" + (cc ? " cards" : "")); d.append(cc ? casCards(m.t) : md(m.t)); th.append(d); } });
   body.replaceChildren(bar, th);
 }
 renderAcct();
