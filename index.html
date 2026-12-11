@@ -1369,6 +1369,11 @@ async function ask(key, shown, prompt, maxTokens, followUp, query){
     hits = await LIB.search(query || prompt, 4);
     if (hits.length) fullPrompt = "Extraits de mes livres :\n\n" + hits.map(h => `[${h.short}, p. ${h.page}]\n${h.text.slice(0, 900)}`).join("\n\n") + "\n\n---\n\n" + fullPrompt;
   }
+  if (!followUp && (key === "cas" || key === "cours") && engine !== "local"){
+    a.textContent = "Recherche des recommandations récentes…";
+    const recos = await findRecos(key, key === "cas" ? prompt : (query || prompt));
+    if (recos.length) fullPrompt = "Extraits de recommandations officielles récentes (HAS, sociétés savantes, OMS…) :\n\n" + recos.map((r, i) => `[R${i + 1}] ${r.title}\n${r.text.slice(0, 1500)}`).join("\n\n") + "\n\n---\nAppuie-toi sur ces recommandations quand elles s'appliquent à ce cas (traitement de première intention, doses, seuils, délais). Si elles contredisent tes connaissances, suis les recommandations les plus récentes. N'invente aucune recommandation absente de ces extraits et ne cite pas les sources dans ta réponse.\n\n" + fullPrompt;
+  }
   const msgs = [sys, ...s.history.slice(-6), user(fullPrompt)];
   let last = 0; const R = (key === "cas" && !followUp) ? t => { a.classList.add("cards"); return casCards(t); } : md;
   try{
@@ -1953,6 +1958,19 @@ $("chat-form").addEventListener("submit", async ev => {
 });
 
 const RECENT_RE = /(derni[eè]re?s?|cette ann[ée]e|l'ann[ée]e|actuel|actuellement|r[ée]cent|aujourd|maintenant|nouveaux?|nouvelles?|\b20[2-3]\d\b|nobel|[ée]lu|pr[ée]sident|ministre|actualit|news|latest|current|who won|qui a gagn|gagnant|laur[ée]at|chkoun|jdid|daba)/i;
+async function findRecos(key, text){
+  try{
+    let topic = String(text).slice(0, 120);
+    if (key === "cas"){
+      const dx = await genRemote([{ role: "user", content: `${String(text).slice(0, 2500)}\n\nDonne uniquement le diagnostic le plus probable, en 2 à 6 mots, sans phrase ni ponctuation.` }], 20, () => {}, "pro", 0);
+      topic = (dx || "").split("\n")[0].replace(/[*«»"#.]/g, " ").trim() || topic;
+    }
+    const r = await apiFetch({ search: "recommandations prise en charge " + topic, reco: true });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return (j.results || []).filter(x => x.url && x.text && x.text.length > 200).slice(0, 3);
+  }catch{ return []; }
+}
 async function webSearch(q, hist){
   const year = new Date().getFullYear();
   const ctxt = hist.map(m => (m.role === "user" ? "Question : " : "Réponse : ") + String(m.content).slice(0, 300)).join("\n");
