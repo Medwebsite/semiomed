@@ -1280,8 +1280,9 @@ function casCards(text){
 }
 function dxList(body){
   const items = []; let cur = null, pre = [];
-  for (const line of body.split("\n")){
-    const m = line.match(/^(?:\d+[.)]|#{3,4}\s*\d*[.)]?)\s+(.*)/);
+  const LS = body.split("\n"); const num = LS.some(l => /^(?:\d+[.)]|#{3,4})\s/.test(l));
+  for (const line of LS){
+    const m = num ? line.match(/^(?:\d+[.)]|#{3,4}\s*\d*[.)]?)\s+(.*)/) : line.match(/^[-*•]\s+(\*\*.*)/);
     if (m){ cur = { head: m[1], rest: [] }; items.push(cur); }
     else if (cur) cur.rest.push(line.replace(/^\s{2,}/, ""));
     else pre.push(line);
