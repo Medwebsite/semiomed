@@ -139,7 +139,9 @@ textarea{resize:vertical}
 .cc-flags li::marker{color:var(--crit)}
 .cc-dx{border:1px solid var(--line);border-radius:9px;margin:0 0 8px;background:var(--paper)}
 .cc-dx:last-child{margin-bottom:0}
-.cc-dx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 12px}
+.cc-dx>summary{list-style:none;cursor:pointer;display:block;padding:10px 12px;-webkit-tap-highlight-color:transparent}
+.cc-dx>summary::marker{content:""}
+.cc-sum{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center}
 .cc-dx>summary::-webkit-details-marker{display:none}
 .cc-rk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-2);font:700 13px/1 var(--f-display)}
 .cc-dx.must .cc-rk{background:var(--crit-soft);color:var(--crit)}
@@ -155,7 +157,9 @@ textarea{resize:vertical}
 .cc-steps ol,.cc-steps ul{list-style:none;padding-left:0;counter-reset:st}
 .cc-steps li{position:relative;padding-left:32px;margin:0 0 8px;counter-increment:st}
 .cc-steps li::before{content:counter(st);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-2);font:700 12px/1 var(--f-display)}
-@media (max-width:560px){.cc-dx>summary{grid-template-columns:26px 1fr}.cc-pb{grid-column:2}.cc-db{padding-left:12px}}
+@media (max-width:560px){.cc-sum{grid-template-columns:26px 1fr}.cc-pb{grid-column:2}.cc-db{padding-left:12px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:820px){input,textarea,select{font-size:16px}}
 .msg.a .warnline{border-left:3px solid var(--crit);background:var(--crit-soft);padding:6px 10px;border-radius:0 6px 6px 0;margin:4px 0 8px}
 .empty{color:var(--muted)}
 .empty ul{margin:6px 0 0;padding-left:20px}
@@ -1296,10 +1300,10 @@ function dxList(body){
     const pm = all.match(/probabilit[ée]\s*\**\s*:?\s*\**\s*(tr[èe]s [ée]lev[ée]e|[ée]lev[ée]e|forte|moyenne|mod[ée]r[ée]e|interm[ée]diaire|faible|basse)/i);
     const must = /ne pas rater/i.test(all);
     const d = el("details", "cc-dx" + (must ? " must" : "")); d.open = true;
-    const sm = el("summary"); const nm = el("span", "cc-nm", name); if (must) nm.append(el("span", "cc-tag", "À ne pas rater"));
+    const sm = el("div", "cc-sum"); const nm = el("span", "cc-nm", name); if (must) nm.append(el("span", "cc-tag", "À ne pas rater"));
     sm.append(el("span", "cc-rk", String(i + 1)), nm);
     if (pm){ const p = pm[1].toLowerCase(); const lv = /lev|forte/.test(p) ? "hi" : /moy|mod|inter/.test(p) ? "md" : "lo"; const pb = el("span", "cc-pb " + lv); const bar = el("span", "cc-bar"); bar.append(el("i")); pb.append(bar, document.createTextNode(pm[1])); sm.append(pb); }
-    d.append(sm);
+    const su = el("summary"); su.append(sm); d.append(su);
     const clean = x => x.replace(/[—–-]?\s*\**\s*à ne pas rater\s*\**\s*[.;,—–-]?/gi, "").replace(/\**probabilit[ée]\s*\**\s*:?\s*\**\s*(tr[èe]s [ée]lev[ée]e|[ée]lev[ée]e|forte|moyenne|mod[ée]r[ée]e|interm[ée]diaire|faible|basse)\**\s*[.;,—–-]?/gi, "");
     const restHead = clean(it.head.replace(/\*\*(.+?)\*\*/, "")).replace(/^\s*[—–:-]\s*/, "").trim();
     const lines = [restHead, ...it.rest.map(clean)].filter(x => x.replace(/^[\s*•-]*/, "").trim());
