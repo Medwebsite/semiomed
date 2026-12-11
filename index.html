@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="coi-serviceworker.js"></script>
+<script>
+if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal){
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("dialog").forEach(d => {
+    d.showModal = d.show = () => { d.setAttribute("open", ""); d.classList.add("dlg-poly"); };
+    d.close = () => { if (!d.hasAttribute("open")) return; d.removeAttribute("open"); d.dispatchEvent(new Event("close")); };
+    try{ Object.defineProperty(d, "open", { get: () => d.hasAttribute("open"), configurable: true }); }catch(e){}
+  }));
+}
+</script>
+<style>dialog:not([open]){display:none}dialog.dlg-poly[open]{position:fixed;inset:0;margin:auto;z-index:1000;box-shadow:0 0 0 100vmax rgba(3,6,14,.8),0 40px 120px rgba(0,0,0,.55)}
+@supports not (background:color-mix(in srgb,red 50%,blue)){.chatwrap .composer{background:var(--paper)}}
+</style>
+
 <title>Sémio — l'IA médicale</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230b1a3a'/%3E%3Cpath d='M3 18h7l3-8 4 16 3-12 2 4h9' fill='none' stroke='%23d4af37' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="description" content="Sémio, l'IA médicale créée par YM : cas cliniques, cours, mécanismes, recherche. Rapide en ligne, ou hors ligne sur ton ordinateur.">
@@ -921,10 +934,24 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 </div>
 
 <script type="module">
-import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/index.js";
-import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
-const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`import "${PDF_WORKER}";`], { type: "text/javascript" })), { type: "module" });
+// Bibliothèques chargées à la demande : si l'une ne marche pas sur un appareil (ancien iPhone…), le reste du site fonctionne quand même.
+let pdfP = null;
+function PDFJS(){
+  return pdfP || (pdfP = (async () => {
+    const B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+    let lib, w;
+    try{ lib = await import(B + "build/pdf.min.mjs"); w = B + "build/pdf.worker.min.mjs"; }
+    catch{ lib = await import(B + "legacy/build/pdf.min.mjs"); w = B + "legacy/build/pdf.worker.min.mjs"; }
+    try{ lib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`import "${w}";`], { type: "text/javascript" })), { type: "module" }); }
+    catch{ lib.GlobalWorkerOptions.workerSrc = w; }
+    return lib;
+  })().catch(e => { pdfP = null; throw new Error("Lecture des PDF indisponible sur ce navigateur."); }));
+}
+let wllamaObj = null;
+async function W(){
+  if (!wllamaObj){ const { Wllama } = await import("https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/index.js"); wllamaObj = new Wllama({ default: "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/wasm/wllama.wasm" }); }
+  return wllamaObj;
+}
 
 const HF_REPO = "Medwebsite/semio-1-E2B-GGUF";
 const $ = (id) => document.getElementById(id);
@@ -935,7 +962,6 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const store = { get(k){ try{ return localStorage.getItem(k); }catch{ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch{} } };
 
 // ================= Modèle (wllama) =================
-const wllama = new Wllama({ default: "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/wasm/wllama.wasm" });
 let ready = false, busy = false, ctl = null, localReady = false;
 const API_URL = "https://semio-api.lamziouaq54.workers.dev/";
 const TS_KEY = "0x4AAAAAAFzmADV_lGToBkyN";
@@ -982,7 +1008,7 @@ let engine = store.get("semio-engine") || "pro";
 // Sémio-1 n'est jamais téléchargé automatiquement : on regarde seulement s'il est déjà dans le cache de l'appareil
 let localCached = false;
 async function checkLocalCache(){
-  try{ const L = await wllama.cacheManager.list(); localCached = L.some(e => /\.gguf$/i.test(e.name) && !/mmproj/i.test(e.name) && e.metadata && e.size >= e.metadata.originalSize); }catch{ localCached = false; }
+  try{ const L = await (await W()).cacheManager.list(); localCached = L.some(e => /\.gguf$/i.test(e.name) && !/mmproj/i.test(e.name) && e.metadata && e.size >= e.metadata.originalSize); }catch{ localCached = false; }
   updateEngineUI();
 }
 $("engine").value = engine;
@@ -1018,7 +1044,7 @@ async function loadModel(){
   setModelUI("loading", localCached ? "Lancement de Sémio-1…" : "Connexion…", localCached ? "Lecture du modèle déjà enregistré sur ton appareil." : "Le téléchargement peut prendre plusieurs minutes.");
   try{
     const url = await modelUrl();
-    await wllama.loadModelFromUrl(url, {
+    await (await W()).loadModelFromUrl(url, {
       n_ctx: 6144,
       progressCallback: ({ loaded, total }) => {
         $("mbar").hidden = false; const pct = total ? Math.min(100, loaded / total * 100) : 0;
@@ -1084,7 +1110,7 @@ async function generate(messages, maxTokens, onToken, force){
   }
   if (!localReady) throw new Error("Aucun moteur disponible : choisis Sémio-1 hors ligne et charge-le.");
   let text = "", n = 0; const t0 = performance.now();
-  await wllama.createChatCompletion({
+  await (await W()).createChatCompletion({
     messages, max_tokens: maxTokens, temperature: regen ? 0.85 : 0.2, top_p: 0.9, stream: true, abortSignal: ctl.signal, chat_template_kwargs: { enable_thinking: false },
     onData: (chunk) => {
       const d = chunk.choices?.[0]?.delta?.content; if (!d) return;
@@ -1395,7 +1421,7 @@ const LIB = (() => {
     const id = file.name + "|" + file.size;
     if (books.some(b => b.id === id)) return;
     status(`Lecture de « ${file.name} »…`);
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pdf = await (await PDFJS()).getDocument({ data: await file.arrayBuffer() }).promise;
     const pages = [];
     for (let i = 1; i <= pdf.numPages; i++){
       const tc = await (await pdf.getPage(i)).getTextContent();
@@ -1465,8 +1491,8 @@ async function openPage(bookId, name, page){
   const dlg = $("viewer");
   if (vBook !== bookId){
     const url = LIB.sharedPdf(bookId);
-    if (url){ $("v-title").textContent = "Chargement de la page…"; if (!dlg.open) dlg.showModal(); vDoc = await pdfjsLib.getDocument({ url, disableAutoFetch: true }).promise; }
-    else { const blob = await LIB.file(bookId); vDoc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise; }
+    if (url){ $("v-title").textContent = "Chargement de la page…"; if (!dlg.open) dlg.showModal(); vDoc = await (await PDFJS()).getDocument({ url, disableAutoFetch: true }).promise; }
+    else { const blob = await LIB.file(bookId); vDoc = await (await PDFJS()).getDocument({ data: await blob.arrayBuffer() }).promise; }
     vBook = bookId;
   }
   vPage = page; $("v-title").textContent = `${name} · p. ${page}`;
@@ -1540,7 +1566,7 @@ async function addChatFiles(files){
   for (const f of files){
     try{
       if (f.type === "application/pdf"){
-        const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; let txt = "";
+        const pdf = await (await PDFJS()).getDocument({ data: await f.arrayBuffer() }).promise; let txt = "";
         for (let p = 1; p <= Math.min(pdf.numPages, 40) && txt.length < 16000; p++){ const tc = await (await pdf.getPage(p)).getTextContent(); txt += tc.items.map(t => t.str + (t.hasEOL ? "\n" : " ")).join("") + "\n"; }
         txt = txt.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 16000);
         if (txt.length >= 300) chatAtt.push({ name: f.name, text: txt, pages: pdf.numPages });
@@ -1883,7 +1909,7 @@ const GUIDE = {
 async function fileToImages(file){
   const toJpeg = (c) => c.toDataURL("image/jpeg", 0.88);
   if (file.type === "application/pdf"){
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; const out = [];
+    const pdf = await (await PDFJS()).getDocument({ data: await file.arrayBuffer() }).promise; const out = [];
     for (let p = 1; p <= Math.min(pdf.numPages, 3); p++){
       const page = await pdf.getPage(p); const v0 = page.getViewport({ scale: 1 });
       const vp = page.getViewport({ scale: Math.min(2.5, 1600 / Math.max(v0.width, v0.height)) });
@@ -2069,7 +2095,7 @@ async function loadCourse(files){
   try{
     for (const f of files){
       if (f.type === "application/pdf"){
-        const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+        const pdf = await (await PDFJS()).getDocument({ data: await f.arrayBuffer() }).promise;
         for (let p = 1; p <= pdf.numPages && cpdf.pages.length < 60; p++){
           info.textContent = `Lecture de « ${f.name} » : page ${p} / ${pdf.numPages}…`;
           const page = await pdf.getPage(p); const tc = await page.getTextContent();
@@ -2550,7 +2576,7 @@ function langOf(t){
 }
 function chunks(t){
   t = t.replace(/[#*_`>|]/g, " ").replace(/\s*\n+\s*/g, ". ").replace(/\.\s*\./g, ".").replace(/\s{2,}/g, " ");
-  const parts = t.split(/(?<=[.!?؟:;])\s+/), out = []; let cur = "";
+  const parts = t.replace(/([.!?؟:;])\s+/g, "$1\u0001").split("\u0001"), out = []; let cur = "";
   parts.forEach(p => { if ((cur + " " + p).length > 220 && cur){ out.push(cur); cur = p; } else cur = cur ? cur + " " + p : p; });
   if (cur) out.push(cur);
   return out.flatMap(c => c.length <= 260 ? [c] : c.match(/.{1,240}(\s|$)/g) || [c]);

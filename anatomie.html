@@ -114,6 +114,9 @@
   .fc{min-height:250px}
 }
 @media (prefers-reduced-motion:reduce){.ah-orbit{animation:none}.rv{opacity:1;transform:none;transition:none}.fc,.fc img,#home .card,#home .card img{transition:none}}
+
+/* anciens Safari (iOS < 16.2) : couleurs de secours */
+@supports not (background:color-mix(in srgb,red 50%,blue)){#home header.top{background:var(--hbg)}#home #regions{background:var(--hcard)}#home .reg.on{background:rgba(69,230,194,.14);border-color:rgba(69,230,194,.45)}#home .reg:hover{background:rgba(69,230,194,.07)}#home .card img{background:radial-gradient(70% 60% at 50% 42%,rgba(69,230,194,.16),transparent 70%)}#home .card:hover{border-color:rgba(69,230,194,.55)}}
 </style>
 <script>window.SEMIO_URL="./";window.ATLAS_MODELS="";window.ATLAS_THUMBS=""</script>
 <title>Corpus 3D</title>
