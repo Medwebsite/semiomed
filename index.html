@@ -679,6 +679,22 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 .msg.u .attf{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.18);font:600 12.5px/1.2 var(--f-display)}
 .msg.u .attf::before{content:"📄"}
 .chatwrap.drop .composer{border-color:var(--accent);box-shadow:0 0 0 6px rgba(226,184,74,.18),0 18px 50px rgba(0,0,0,.35)}
+
+/* dictée vocale */
+.mic-btn{margin-inline-start:0;position:relative}
+.mic-btn .mic-wave{display:none;gap:3px;align-items:center;height:20px}
+.mic-btn .mic-wave i{display:block;width:3px;height:8px;border-radius:2px;background:currentColor;animation:micw .9s ease-in-out infinite}
+.mic-btn .mic-wave i:nth-child(2){animation-delay:.15s}.mic-btn .mic-wave i:nth-child(3){animation-delay:.3s}
+@keyframes micw{0%,100%{height:6px}50%{height:18px}}
+.mic-btn.on{color:#fff;background:#d6455d}
+.mic-btn.on::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:2px solid #d6455d;opacity:.6;animation:micp 1.4s ease-out infinite}
+@keyframes micp{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.15);opacity:0}}
+.mic-btn.on svg{display:none}.mic-btn.on .mic-wave{display:flex}
+.mic-btn.on:hover{color:#fff;background:#c23a51}
+.mic-tip{flex-basis:100%;order:9;font-size:13px;line-height:1.4;color:var(--muted);padding:2px 4px 0}
+.mic-tip.err{color:#e0788a}
+.chatwrap .composer.listening{border-color:#d6455d}
+@media (prefers-reduced-motion:reduce){.mic-btn .mic-wave i,.mic-btn.on::after{animation:none}}
 </style>
 </head>
 <body>
@@ -784,8 +800,10 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
       <button class="att-btn" type="button" id="chat-att" aria-label="Joindre une photo ou un fichier" title="Joindre une photo ou un fichier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button>
       <input type="file" id="chat-file" accept="image/*,application/pdf" multiple hidden>
       <textarea id="chat-in" rows="2" placeholder="Écris ta question à Sémio…"></textarea>
+      <button class="att-btn mic-btn" type="button" id="chat-mic" data-notr aria-label="Dicter ma question" title="Dicter ma question"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i></span></button>
       <button class="btn btn-primary run" type="submit">Envoyer</button>
       <button class="btn btn-ghost stop" type="button" id="chat-stop" hidden>Arrêter</button>
+      <div class="mic-tip" id="chat-mictip" data-notr hidden></div>
     </form>
   </section>
 
@@ -2772,6 +2790,65 @@ window.semioActs = function(){
 // les textes des boutons suivent la langue
 new MutationObserver(() => document.querySelectorAll(".acts button").forEach(b => { const k = b.className.match(/act-(\w+)/)?.[1]; if (!k || b.classList.contains("ok") || b.classList.contains("on")) return; b.setAttribute("aria-label", tt(k)); const t = b.querySelector(".tip"); if (t) t.textContent = tt(k); }))
   .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+<script>
+// ===================== dictée vocale : parler au lieu d'écrire =====================
+(function(){
+const $ = id => document.getElementById(id);
+const btn = $("chat-mic"), box = $("chat-in"), form = $("chat-form"), tip = $("chat-mictip");
+if (!btn || !box || !form) return;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const lang = () => document.documentElement.lang || "fr";
+const LOC = { fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", nl: "nl-NL", zh: "zh-CN", ru: "ru-RU" };
+const TX = {
+  fr: { lab: "Dicter ma question", stop: "Arrêter la dictée", on: "Je t'écoute… parle puis touche le micro pour arrêter.", no: "La dictée vocale n'est pas disponible sur ce navigateur. Essaie Chrome, Edge ou Safari.", deny: "Le micro est bloqué : autorise-le pour ce site dans les réglages du navigateur.", quiet: "Je n'ai rien entendu. Touche le micro et parle plus près.", net: "La dictée a besoin d'Internet. Vérifie ta connexion.", err: "La dictée s'est arrêtée. Réessaie." },
+  en: { lab: "Dictate my question", stop: "Stop dictation", on: "Listening… speak, then tap the mic to stop.", no: "Voice dictation isn't available in this browser. Try Chrome, Edge or Safari.", deny: "The microphone is blocked: allow it for this site in your browser settings.", quiet: "I didn't hear anything. Tap the mic and speak closer.", net: "Dictation needs an Internet connection. Check your connection.", err: "Dictation stopped. Try again." },
+  ar: { lab: "أملِ سؤالك بصوتك", stop: "إيقاف الإملاء", on: "أنا أستمع… تكلّم ثم اضغط على الميكروفون للتوقف.", no: "الإملاء الصوتي غير متاح في هذا المتصفح. جرّب Chrome أو Edge أو Safari.", deny: "الميكروفون محظور: اسمح به لهذا الموقع في إعدادات المتصفح.", quiet: "لم أسمع شيئاً. اضغط على الميكروفون وتكلّم عن قرب.", net: "الإملاء يحتاج إلى الإنترنت. تحقّق من اتصالك.", err: "توقف الإملاء. حاول مرة أخرى." },
+  de: { lab: "Frage diktieren", stop: "Diktat beenden", on: "Ich höre zu… sprich und tippe dann auf das Mikrofon, um zu stoppen.", no: "Spracheingabe ist in diesem Browser nicht verfügbar. Versuche Chrome, Edge oder Safari.", deny: "Das Mikrofon ist blockiert: Erlaube es für diese Seite in den Browser-Einstellungen.", quiet: "Ich habe nichts gehört. Tippe auf das Mikrofon und sprich näher.", net: "Das Diktat braucht Internet. Prüfe deine Verbindung.", err: "Das Diktat wurde beendet. Versuche es erneut." },
+  nl: { lab: "Vraag dicteren", stop: "Dicteren stoppen", on: "Ik luister… spreek en tik daarna op de microfoon om te stoppen.", no: "Spraakinvoer is niet beschikbaar in deze browser. Probeer Chrome, Edge of Safari.", deny: "De microfoon is geblokkeerd: sta hem toe voor deze site in je browserinstellingen.", quiet: "Ik hoorde niets. Tik op de microfoon en spreek dichterbij.", net: "Dicteren heeft internet nodig. Controleer je verbinding.", err: "Dicteren is gestopt. Probeer opnieuw." },
+  zh: { lab: "语音输入问题", stop: "停止语音输入", on: "正在聆听…… 说完后点击麦克风停止。", no: "此浏览器不支持语音输入。请使用 Chrome、Edge 或 Safari。", deny: "麦克风被阻止：请在浏览器设置中允许本网站使用麦克风。", quiet: "没有听到声音。请点击麦克风并靠近一点说话。", net: "语音输入需要联网。请检查网络连接。", err: "语音输入已停止，请重试。" },
+  ru: { lab: "Продиктовать вопрос", stop: "Остановить диктовку", on: "Слушаю… говорите, затем нажмите на микрофон, чтобы остановить.", no: "Голосовой ввод недоступен в этом браузере. Попробуйте Chrome, Edge или Safari.", deny: "Микрофон заблокирован: разрешите его для этого сайта в настройках браузера.", quiet: "Ничего не слышно. Нажмите на микрофон и говорите ближе.", net: "Для диктовки нужен интернет. Проверьте подключение.", err: "Диктовка остановлена. Попробуйте снова." },
+};
+const tx = k => (TX[lang()] || TX.fr)[k];
+let rec = null, on = false, base = "", finalTxt = "", tipT = 0;
+
+function say(k, err){ clearTimeout(tipT); tip.textContent = tx(k); tip.classList.toggle("err", !!err); tip.hidden = false; tip.dataset.k = k;
+  if (k !== "on") tipT = setTimeout(() => { tip.hidden = true; }, 6000); }
+function label(){ const k = on ? "stop" : "lab"; btn.setAttribute("aria-label", tx(k)); btn.title = tx(k); if (!tip.hidden && tip.dataset.k) tip.textContent = tx(tip.dataset.k); }
+function grow(){ box.dispatchEvent(new Event("input", { bubbles: true })); }
+function setOn(v){ on = v; btn.classList.toggle("on", v); form.classList.toggle("listening", v); btn.setAttribute("aria-pressed", v ? "true" : "false"); label();
+  if (v) say("on"); else if (tip.dataset.k === "on") tip.hidden = true; }
+
+function start(){
+  if (!SR){ say("no", true); return; }
+  try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
+  rec = new SR(); rec.lang = LOC[lang()] || "fr-FR"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  base = box.value.replace(/\s+$/, ""); finalTxt = "";
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTxt += (finalTxt && !/^\s/.test(t) ? " " : "") + t.trim(); else interim += t;
+    }
+    const sep = base && (finalTxt || interim) ? (lang() === "zh" ? "" : " ") : "";
+    const said = (finalTxt + (interim ? (finalTxt && lang() !== "zh" ? " " : "") + interim.trim() : ""));
+    box.value = base + sep + (base ? said : said.charAt(0).toUpperCase() + said.slice(1)); grow();
+  };
+  rec.onerror = e => {
+    const k = e.error === "not-allowed" || e.error === "service-not-allowed" ? "deny" : e.error === "no-speech" ? "quiet" : e.error === "network" ? "net" : e.error === "aborted" ? null : "err";
+    setOn(false); if (k) say(k, true);
+  };
+  rec.onend = () => { if (on) setOn(false); rec = null; if (box.value.trim()) box.focus(); };
+  try{ rec.start(); setOn(true); }catch(err){ setOn(false); say("err", true); }
+}
+function stop(){ if (rec){ try{ rec.stop(); }catch(e){} } setOn(false); }
+
+btn.addEventListener("click", () => on ? stop() : start());
+form.addEventListener("submit", () => { if (on){ try{ rec && rec.abort(); }catch(e){} setOn(false); } }, true);
+document.addEventListener("visibilitychange", () => { if (document.hidden && on) stop(); });
+new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+label();
 })();
 </script>
 </body>
