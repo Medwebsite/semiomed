@@ -704,6 +704,12 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 .rv-ok{background:var(--ok-soft,rgba(69,200,140,.14));color:var(--ok,#3fbf86);font-weight:600;margin-bottom:12px}
 .msg.a.cards>.rv-note,.msg.a.cards>.rv-ok{margin-inline-start:42px;min-height:34px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){.rv-spin{animation:none}}
+
+/* cas clinique : le logo de Sémio ne recouvre plus le badge de gravité */
+.msg.a.cards>.cc>:first-child{margin-inline-start:42px}
+.msg.a.cards>.cc>.cc-sev:first-child{min-height:32px}
+.msg.a.cards>.cc>:not(.cc-sev):first-child{margin-inline-start:0;margin-top:42px}
+.msg.a.cards>.banner~.cc>:first-child{margin-inline-start:0;margin-top:0}
 </style>
 </head>
 <body>
