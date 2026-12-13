@@ -728,6 +728,13 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
 .composer.fu .mic-btn{width:40px;height:44px}
 .composer.listening{border-color:#d6455d!important}
 .composer.fu textarea:placeholder-shown,.chatwrap .composer textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* discussion : la réponse reste visible au-dessus de la barre, bouton pour redescendre */
+.chat-down{position:absolute;top:-54px;left:50%;transform:translateX(-50%) translateY(6px);width:40px;height:40px;border-radius:50%;border:1px solid rgba(226,184,74,.45);
+  background:var(--paper);color:var(--accent-2);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6;padding:0}
+.chat-down.show{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.chat-down svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.chat-down{transition:none}}
 </style>
 </head>
 <body>
@@ -2901,6 +2908,46 @@ new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => { if 
   .observe(document.body, { childList: true, subtree: true });
 document.addEventListener("visibilitychange", () => { if (document.hidden && active) stop(active); });
 new MutationObserver(() => bars.forEach(label)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+<script>
+// ===================== discussion : suivre la réponse pendant qu'elle s'écrit =====================
+(function(){
+const th = document.getElementById("chat-thread"), form = document.getElementById("chat-form");
+if (!th || !form) return;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const L = { fr: "Aller à la fin de la réponse", en: "Jump to the end of the answer", ar: "الانتقال إلى نهاية الإجابة", de: "Zum Ende der Antwort", nl: "Naar het einde van het antwoord", zh: "跳到回答末尾", ru: "К концу ответа" };
+const down = document.createElement("button"); down.type = "button"; down.className = "chat-down"; down.setAttribute("data-notr", "");
+down.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>';
+form.append(down);
+const lab = () => { const t = L[document.documentElement.lang] || L.fr; down.setAttribute("aria-label", t); down.title = t; }; lab();
+new MutationObserver(lab).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+let follow = false, mine = 0, lastY = scrollY;
+const visible = () => th.offsetParent !== null;
+// how much of the last message is hidden behind the question bar (or the bottom of the screen)
+function hidden(){
+  const m = th.lastElementChild; if (!m || !visible()) return 0;
+  const top = Math.min(innerHeight, form.getBoundingClientRect().top) - 14;
+  return m.getBoundingClientRect().bottom - top;
+}
+function go(smooth){ const d = hidden(); if (d > 2){ mine = Date.now(); window.scrollBy({ top: d, behavior: smooth && !RM ? "smooth" : "auto" }); } }
+function fab(){ down.classList.toggle("show", visible() && hidden() > 80 && !follow); }
+let raf = 0;
+new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (follow) go(false); fab(); }); })
+  .observe(th, { childList: true, subtree: true, characterData: true });
+form.addEventListener("submit", () => { follow = true; setTimeout(() => go(false), 30); });
+th.addEventListener("click", e => { if (e.target.closest && e.target.closest(".act-regen, .chat-sugg button")) { follow = true; setTimeout(() => go(false), 30); } });
+addEventListener("scroll", () => {
+  const y = scrollY;
+  if (Date.now() - mine > 400){ if (y < lastY - 3) follow = false; else if (hidden() <= 24) follow = true; }
+  lastY = y; fab();
+}, { passive: true });
+addEventListener("wheel", e => { if (e.deltaY < 0) follow = false; }, { passive: true });
+let ty = 0; addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchmove", e => { if (e.touches[0].clientY > ty + 6) follow = false; }, { passive: true });
+addEventListener("resize", () => { if (follow) go(false); fab(); });
+down.addEventListener("click", () => { follow = true; go(true); fab(); });
 })();
 </script>
 </body>
