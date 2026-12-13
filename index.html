@@ -791,6 +791,36 @@ dialog #a-close:hover,dialog #h-close:hover{border-color:rgba(226,184,74,.45);co
   #acct-dlg .acct-main{padding:16px 18px 22px}
   #acct-dlg .a-x{top:14px}
 }
+
+/* ===== 2026 : boutons du haut, plus légers et alignés ===== */
+.topbar .acctbar .actions{gap:8px;align-items:center}
+.topbar .acctbar #hist-btn{width:36px;height:36px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:0;line-height:0;box-shadow:none}
+.topbar .acctbar #hist-btn::before{display:block;width:20px;height:20px;margin:0}
+.topbar .acctbar #hist-btn:hover{background:rgba(148,170,220,.12);color:var(--ink)}
+:root[data-theme="light"] .topbar .acctbar #hist-btn:hover{background:rgba(10,20,40,.06)}
+.topbar .acctbar .langsel{height:36px;border-radius:999px}
+.topbar .acctbar #theme-btn{width:48px;height:28px}
+.topbar .acctbar #theme-btn::before{width:22px;height:22px;top:2px;left:2px}
+:root[data-theme="light"] .topbar .acctbar #theme-btn::before{transform:translateX(20px)}
+/* compte (déconnecté) : pilule dorée sobre sur ordinateur */
+.topbar .acctbar #acct-btn{width:auto;height:36px;padding:0 16px;gap:7px;border-radius:999px;border:0;background:#e2b84a;color:#0a1428;font:650 14px/1 var(--f-display);font-weight:600;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;transform:none}
+.topbar .acctbar #acct-btn::before{width:16px;height:16px}
+.topbar .acctbar #acct-btn:hover{filter:brightness(1.06);box-shadow:0 4px 14px rgba(226,184,74,.3);transform:none}
+/* compte (connecté) : simple rond avec les initiales */
+.topbar .acctbar #acct-btn[data-in="1"]{width:36px;height:36px;padding:0;border:0;background:transparent;font-size:0;gap:0}
+.topbar .acctbar #acct-btn[data-in="1"]::before{width:32px;height:32px;border-radius:50%;background:#e2b84a;color:#0a1428;font:700 13px/32px var(--f-display)}
+.topbar .acctbar #acct-btn[data-in="1"]:hover{box-shadow:0 0 0 3px rgba(226,184,74,.25);filter:none}
+@media (max-width:900px){
+  .topbar .acctbar .actions{gap:6px}
+  /* téléphone : rond discret avec l'icône, plus de gros carré doré */
+  .topbar .acctbar #acct-btn{width:36px;padding:0;font-size:0;gap:0;background:rgba(226,184,74,.14);color:var(--accent-2);box-shadow:inset 0 0 0 1px rgba(226,184,74,.45)}
+  :root[data-theme="light"] .topbar .acctbar #acct-btn{background:rgba(226,184,74,.18);color:#8a6510}
+  .topbar .acctbar #acct-btn::before{width:18px;height:18px}
+  .topbar .acctbar #acct-btn[data-in="1"]{background:transparent;box-shadow:none}
+  .topbar .acctbar .langsel{padding:0 20px 0 10px;background-position:-40px 50%,calc(100% - 5px) 50%,0 0}
+  .topbar .mbrand b{font-size:22px}
+}
+@media (max-width:370px){ .topbar .mbrand b{display:none} }
 </style>
 </head>
 <body>
